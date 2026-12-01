@@ -1,3 +1,32 @@
+class RepositorioUsuariosRegistrados {
+    #clave;
+
+    constructor(clave = "skiniverse_usuarios") {
+        this.#clave = clave;
+    }
+
+    #obtenerLista() {
+        try {
+            const raw = localStorage.getItem(this.#clave);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+
+    validarCredenciales(email, password) {
+        const correoNormalizado = email.trim().toLowerCase();
+        const usuarios = this.#obtenerLista();
+
+        return usuarios.find((usuario) => {
+            const correoGuardado = String(usuario.email || usuario.correo || "").trim().toLowerCase();
+            const claveGuardada = String(usuario.password || usuario.contrasena || "");
+            return correoGuardado === correoNormalizado && claveGuardada === password;
+        }) || null;
+    }
+}
+
 class SesionSkiniverse {
     #clave;
 
@@ -5,139 +34,113 @@ class SesionSkiniverse {
         this.#clave = clave;
     }
 
-    guardar(usuario) {
+    guardar(sesion) {
         localStorage.setItem(
             this.#clave,
             JSON.stringify({
-                ...usuario,
+                ...sesion,
                 fechaIngreso: new Date().toISOString()
             })
         );
     }
-
-    obtener() {
-        const dato = localStorage.getItem(this.#clave);
-        return dato ? JSON.parse(dato) : null;
-    }
 }
 
-class SelectorCuentaGoogle {
-    #modal;
-    #inputBuscar;
-    #contenedorLista;
-    #btnCerrar;
-    #cuentas;
-    #onSeleccionar;
+class AutenticadorGoogleReal {
+    #clientId;
+    #contenedorId;
+    #onCuentaGoogleValida;
+    #onError;
 
-    constructor({
-        modalId = "modalGoogle",
-        buscarId = "buscarCuentaGoogle",
-        listaId = "listaCuentasGoogle",
-        cerrarId = "cerrarModalGoogle",
-        cuentas = [],
-        onSeleccionar = null
-    } = {}) {
-        this.#modal = document.getElementById(modalId);
-        this.#inputBuscar = document.getElementById(buscarId);
-        this.#contenedorLista = document.getElementById(listaId);
-        this.#btnCerrar = document.getElementById(cerrarId);
-        this.#cuentas = cuentas;
-        this.#onSeleccionar = onSeleccionar;
+    constructor({ clientId, contenedorId, onCuentaGoogleValida, onError }) {
+        this.#clientId = clientId;
+        this.#contenedorId = contenedorId;
+        this.#onCuentaGoogleValida = onCuentaGoogleValida;
+        this.#onError = onError;
     }
 
     iniciar() {
-        if (!this.#modal) return;
-
-        if (this.#inputBuscar) {
-            this.#inputBuscar.addEventListener("input", () => {
-                this.#renderizarLista(this.#inputBuscar.value);
-            });
-        }
-
-        if (this.#btnCerrar) {
-            this.#btnCerrar.addEventListener("click", () => this.cerrar());
-        }
-
-        this.#modal.addEventListener("click", (evento) => {
-            if (evento.target === this.#modal) {
-                this.cerrar();
-            }
-        });
-    }
-
-    abrir() {
-        if (!this.#modal) return;
-        if (this.#inputBuscar) {
-            this.#inputBuscar.value = "";
-        }
-        this.#renderizarLista("");
-        this.#modal.classList.remove("oculto");
-        if (this.#inputBuscar) {
-            this.#inputBuscar.focus();
-        }
-    }
-
-    cerrar() {
-        if (!this.#modal) return;
-        this.#modal.classList.add("oculto");
-    }
-
-    #renderizarLista(filtro) {
-        if (!this.#contenedorLista) return;
-
-        const termino = filtro.trim().toLowerCase();
-        const filtradas = this.#cuentas.filter(
-            (cuenta) =>
-                cuenta.nombre.toLowerCase().includes(termino) ||
-                cuenta.email.toLowerCase().includes(termino)
-        );
-
-        this.#contenedorLista.innerHTML = "";
-
-        if (filtradas.length === 0) {
-            const vacio = document.createElement("p");
-            vacio.className = "modal-google-sub";
-            vacio.textContent = "No se encontró ninguna cuenta con ese correo o nombre.";
-            this.#contenedorLista.appendChild(vacio);
+        if (window.location.protocol === "file:") {
+            this.#onError?.("Usa un servidor local (http://127.0.0.1 o localhost) para iniciar sesión con Google.");
             return;
         }
 
-        filtradas.forEach((cuenta) => {
-            const boton = document.createElement("button");
-            boton.type = "button";
-            boton.className = "item-cuenta-google";
+        if (!this.#clientId || this.#clientId.startsWith("TU_CLIENT_ID")) {
+            this.#onError?.("Configura tu Client ID real de Google Cloud en Login.js.");
+            return;
+        }
 
-            const avatar = document.createElement("span");
-            avatar.className = "avatar-google";
-            avatar.textContent = cuenta.nombre.charAt(0).toUpperCase();
+        const montarBoton = () => {
+            const googleId = window.google?.accounts?.id;
+            const contenedor = document.getElementById(this.#contenedorId);
+            if (!googleId || !contenedor) return false;
 
-            const info = document.createElement("span");
-            info.className = "info-cuenta-google";
-
-            const nombre = document.createElement("span");
-            nombre.className = "nombre-cuenta-google";
-            nombre.textContent = cuenta.nombre;
-
-            const correo = document.createElement("span");
-            correo.className = "correo-cuenta-google";
-            correo.textContent = cuenta.email;
-
-            info.append(nombre, correo);
-            boton.append(avatar, info);
-
-            // Solo al seleccionar esta cuenta se confirma el login y se redirige
-            boton.addEventListener("click", () => {
-                this.cerrar();
-                if (typeof this.#onSeleccionar === "function") {
-                    this.#onSeleccionar({
-                        ...cuenta,
-                        proveedor: "google"
-                    });
-                }
+            googleId.initialize({
+                client_id: this.#clientId,
+                callback: (respuesta) => this.#procesarTokenGoogle(respuesta)
             });
 
-            this.#contenedorLista.appendChild(boton);
-        });
+            googleId.renderButton(contenedor, {
+                theme: "outline",
+                size: "large",
+                text: "continue_with",
+                shape: "pill",
+                locale: "es",
+                width: contenedor.offsetWidth || 360
+            });
+
+            return true;
+        };
+
+        if (montarBoton()) return;
+
+        const reintento = setInterval(() => {
+            if (montarBoton()) clearInterval(reintento);
+        }, 150);
+
+        setTimeout(() => clearInterval(reintento), 8000);
+    }
+
+    #procesarTokenGoogle(respuesta) {
+        const token = respuesta?.credential;
+        if (!token || typeof token !== "string" || token.split(".").length !== 3) {
+            this.#onError?.("No se recibió una credencial válida de Google.");
+            return;
+        }
+
+        try {
+            const datos = this.#decodificarJwt(token);
+            const emisoresValidos = ["accounts.google.com", "https://accounts.google.com"];
+            const esEmisorReal = emisoresValidos.includes(datos.iss);
+            const esAudienciaCorrecta = datos.aud === this.#clientId;
+            const tieneCuentaVerificada = Boolean(datos.sub && datos.email && datos.email_verified);
+
+            if (!esEmisorReal || !esAudienciaCorrecta || !tieneCuentaVerificada) {
+                this.#onError?.("Solo se permite ingresar con una cuenta de Google real y verificada.");
+                return;
+            }
+
+            this.#onCuentaGoogleValida?.({
+                googleId: datos.sub,
+                email: datos.email,
+                nombre: datos.name || datos.email.split("@")[0],
+                foto: datos.picture || "",
+                proveedor: "google"
+            });
+        } catch {
+            this.#onError?.("No se pudo verificar la cuenta de Google.");
+        }
+    }
+
+    #decodificarJwt(token) {
+        const base64Url = token.split(".")[1];
+        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+        const json = decodeURIComponent(
+            atob(base64)
+                .split("")
+                .map((c) => `%${(`00${c.charCodeAt(0).toString(16)}`).slice(-2)}`)
+                .join("")
+        );
+        return JSON.parse(json);
     }
 }
 
@@ -145,71 +148,66 @@ class Login {
     #form;
     #inputEmail;
     #inputPassword;
-    #btnGoogle;
     #mensaje;
+    #repositorio;
     #sesion;
-    #selectorGoogle;
+    #google;
     #rutaPrincipal;
 
     constructor({
+        clientIdGoogle,
         formId = "FormuLogin",
         emailId = "email",
         passwordId = "Password",
         btnGoogleId = "btnGoogleLogin",
         mensajeId = "mensajeEstado",
-        rutaPrincipal = "./PaginaPrincipal.html",
-        cuentasGoogleDisponibles = []
+        rutaPrincipal = "./PaginaPrincipal.html"
     } = {}) {
         this.#form = document.getElementById(formId);
         this.#inputEmail = document.getElementById(emailId);
         this.#inputPassword = document.getElementById(passwordId);
-        this.#btnGoogle = document.getElementById(btnGoogleId);
         this.#mensaje = document.getElementById(mensajeId);
+        this.#repositorio = new RepositorioUsuariosRegistrados();
         this.#sesion = new SesionSkiniverse();
         this.#rutaPrincipal = rutaPrincipal;
 
-        this.#selectorGoogle = new SelectorCuentaGoogle({
-            cuentas: cuentasGoogleDisponibles,
-            onSeleccionar: (cuentaElegida) => {
-                this.#completarIngreso(
-                    cuentaElegida,
-                    `Sesión iniciada con ${cuentaElegida.email}.`
-                );
-            }
+        this.#google = new AutenticadorGoogleReal({
+            clientId: clientIdGoogle,
+            contenedorId: btnGoogleId,
+            onCuentaGoogleValida: (cuentaGoogle) => {
+                this.#sesion.guardar(cuentaGoogle);
+                this.#mostrarMensaje("¡Bienvenid@ a Skiniverse!", "exito");
+                window.location.href = this.#rutaPrincipal;
+            },
+            onError: (msg) => this.#mostrarMensaje(msg, "error")
         });
     }
 
     iniciar() {
         if (!this.#form) return;
 
-        this.#selectorGoogle.iniciar();
-        this.#form.addEventListener("submit", (e) => this.#manejarCredenciales(e));
+        this.#google.iniciar();
+        this.#form.addEventListener("submit", (e) => this.#manejarLoginCorreo(e));
         this.#form.addEventListener("reset", () => this.#mostrarMensaje(""));
-
-        if (this.#btnGoogle) {
-            this.#btnGoogle.addEventListener("click", () => this.#abrirSelectorGoogle());
-        }
     }
 
-    #validar(email, password) {
+    #validarFormulario(email, password) {
         const correo = email.trim();
-        const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
+        const formatoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 
-        if (!correoValido) {
+        if (!formatoValido) {
             return { ok: false, mensaje: "Ingresa un correo electrónico válido." };
         }
-
-        if (password.length < 4) {
-            return { ok: false, mensaje: "La contraseña debe tener al menos 4 caracteres." };
+        if (!password) {
+            return { ok: false, mensaje: "Ingresa tu contraseña." };
         }
-
         return { ok: true, email: correo, password };
     }
 
-    #manejarCredenciales(evento) {
+    #manejarLoginCorreo(evento) {
         evento.preventDefault();
 
-        const validacion = this.#validar(
+        const validacion = this.#validarFormulario(
             this.#inputEmail.value,
             this.#inputPassword.value
         );
@@ -219,23 +217,27 @@ class Login {
             return;
         }
 
-        const usuario = {
-            nombre: validacion.email.split("@")[0],
+        const usuarioRegistrado = this.#repositorio.validarCredenciales(
+            validacion.email,
+            validacion.password
+        );
+
+        if (!usuarioRegistrado) {
+            this.#mostrarMensaje(
+                "No estás registrada o el correo y contraseña no coinciden. Regístrate primero.",
+                "error"
+            );
+            return;
+        }
+
+        this.#sesion.guardar({
+            id: usuarioRegistrado.id ?? null,
+            nombre: usuarioRegistrado.nombre || validacion.email.split("@")[0],
             email: validacion.email,
             proveedor: "credenciales"
-        };
+        });
 
-        this.#completarIngreso(usuario, "¡Bienvenid@ a Skiniverse!");
-    }
-
-    #abrirSelectorGoogle() {
-        this.#mostrarMensaje("Selecciona tu cuenta de Google para continuar...", "info");
-        this.#selectorGoogle.abrir();
-    }
-
-    #completarIngreso(usuario, mensajeExito) {
-        this.#sesion.guardar(usuario);
-        this.#mostrarMensaje(mensajeExito, "exito");
+        this.#mostrarMensaje("¡Bienvenid@ a Skiniverse!", "exito");
         window.location.href = this.#rutaPrincipal;
     }
 
@@ -247,15 +249,9 @@ class Login {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const cuentasGoogle = [
-        { nombre: "Valeria Quintero", email: "valeria.quintero@gmail.com" },
-        { nombre: "Skiniverse Care", email: "skiniverse.care@gmail.com" },
-        { nombre: "Camila Andrea", email: "camila.andrea@gmail.com" }
-    ];
-
     const login = new Login({
-        rutaPrincipal: "./PaginaPrincipal.html",
-        cuentasGoogleDisponibles: cuentasGoogle
+        clientIdGoogle: "TU_CLIENT_ID_DE_GOOGLE.apps.googleusercontent.com",
+        rutaPrincipal: "./PaginaPrincipal.html"
     });
     login.iniciar();
 });

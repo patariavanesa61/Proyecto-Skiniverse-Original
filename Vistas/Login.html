@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skiniverse - Iniciar Sesión</title>
     <link rel="stylesheet" href="../assets/CSS/EstiloLogin.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
     <div class="Container-Login">
@@ -30,38 +31,15 @@
 
             <div class="separador-google">
                 <span>o continúa con</span>
+                
             </div>
 
-            <button type="button" id="btnGoogleLogin" class="btn-google">
-                <span class="icono-google" aria-hidden="true">G</span>
-                <span>Iniciar sesión con Google</span>
-            </button>
+            <div id="btnGoogleLogin" class="contenedor-boton-google"></div>
 
             <p class="texto-link">
                 ¿No tienes una cuenta? <a href="Registro.html">Regístrate aquí</a>
             </p>
         </form>
-    </div>
-
-    <!-- Modal para buscar y seleccionar cuenta de Google antes de entrar -->
-    <div id="modalGoogle" class="modal-google oculto" role="dialog" aria-modal="true" aria-labelledby="tituloModalGoogle">
-        <div class="modal-google-caja">
-            <h3 id="tituloModalGoogle">Elige una cuenta de Google</h3>
-            <p class="modal-google-sub">Selecciona tu cuenta para continuar a Skiniverse</p>
-
-            <input
-                type="search"
-                id="buscarCuentaGoogle"
-                class="buscar-google"
-                placeholder="Buscar cuenta o correo de Google..."
-            >
-
-            <div id="listaCuentasGoogle" class="lista-cuentas-google"></div>
-
-            <button type="button" id="cerrarModalGoogle" class="btn-cancelar-modal">
-                Cancelar
-            </button>
-        </div>
     </div>
 
     <script src="../Controlador/Login.js"></script>
