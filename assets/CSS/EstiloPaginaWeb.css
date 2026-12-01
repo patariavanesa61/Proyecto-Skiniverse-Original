@@ -426,7 +426,47 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+/* --- Desplegable del menú --- */
+.navbar nav select.nav-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
 
+    padding: 8px 38px 8px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.18);
+    border: 1px solid #ffffff;
+    border-radius: 20px;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+
+.navbar nav select.nav-select:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+.navbar nav select.nav-select:focus {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+/* Lista desplegable */
+.navbar nav select.nav-select option {
+    background-color: #ffffff;
+    color: #435a9b;
+    font-weight: 500;
+}
+a.informacion-card {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
 @media (max-width: 600px) {
     .navbar {
         padding: 15px 20px;
@@ -436,3 +476,4 @@ footer {
         gap: 12px;
     }
 }
+

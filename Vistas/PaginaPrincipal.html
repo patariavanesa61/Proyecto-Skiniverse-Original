@@ -22,18 +22,27 @@
                 <li><a href="Privacidad.html">Privacidad</a></li>
                 <li><a href="Registro.html" class="btn-register">Registrarse</a></li>
                 <li><a href="Login.html" class="btn-login">Iniciar Sesión</a></li>
+                <li>
+                    <select id="opciones" name="opciones" class="nav-select" aria-label="Elige una opción">
+                        <option value="" selected disabled>Elige una opción</option>
+                        <option value="hombre">Hombre</option>
+                        <option value="mujer">Mujer</option>
+                        <option value="rutinas">Rutinas</option>
+                
+                    </select>
+                </li>
             </ul>
         </nav>
     </header>
 
     <!-- Carrusel Banner Principal -->
-    <section class="carousel-container" data-bs-interval="5000">
+    <section class="carousel-container">
         <div class="carousel-track" id="carouselTrack">
 
             <div class="carousel-slide active">
                 <div class="hero-content">
                     <span class="badge-novedad">✨ Novedad de Temporada</span>
-                    <h1>Piel Radiante & Saludable</h1>
+                    <h1>Piel Radiante &amp; Saludable</h1>
                     <p>Descubre nuestra selección exclusiva de tónicos, esencias y sérums diseñados para darle a tu
                         rostro el brillo que merece.</p>
                     <a href="#Productos" class="btn">Explorar Catálogo &rarr;</a>
@@ -44,9 +53,7 @@
                 </div>
             </div>
 
-            <div class="carousel-slide" data
-            
-            -bs-interval="5000">
+            <div class="carousel-slide">
                 <div class="hero-content">
                     <span class="badge-novedad">🌿 100% Orgánico</span>
                     <h1>Hidratación Profunda 24h</h1>
@@ -59,10 +66,10 @@
                 </div>
             </div>
 
-            <div class="carousel-slide" data-bs-interval="5000">
+            <div class="carousel-slide">
                 <div class="hero-content">
                     <span class="badge-novedad">☀️ Protección Solar</span>
-                    <h1>Acabado Invisible & Toque Seco</h1>
+                    <h1>Acabado Invisible &amp; Toque Seco</h1>
                     <p>Protege tu piel contra los rayos UVA/UVB con nuestra tecnología de rápida absorción.</p>
                     <a href="#Productos" class="btn">Comprar Ahora &rarr;</a>
                 </div>
@@ -74,8 +81,8 @@
         </div>
 
         <!-- Controles del Carrusel -->
-        <button class="carousel-btn prev" id="prevBtn">&#10094;</button>
-        <button class="carousel-btn next" id="nextBtn">&#10095;</button>
+        <button type="button" class="carousel-btn prev" id="prevBtn" aria-label="Anterior">&#10094;</button>
+        <button type="button" class="carousel-btn next" id="nextBtn" aria-label="Siguiente">&#10095;</button>
 
         <!-- Indicadores -->
         <div class="carousel-dots" id="carouselDots">
@@ -95,7 +102,7 @@
         <div class="cards-container">
             <div class="card">
                 <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStajLCJL-Pj997sAt-cUgCI7-AYC1cHA-A9Byq2njAqg&s=10"
-                    alt="Serum Hidratante">
+                    alt="Sérum Hidratante">
                 <h3>Sérum Ácido Hialurónico</h3>
                 <p>Hidratación profunda por 24 horas y reducción de líneas de expresión.</p>
                 <span class="precio">$25.000</span>
@@ -119,27 +126,34 @@
         </div>
     </section>
 
-    <!-- Seccion de información de tipos de piel-->
-    <section id="Información piel" class="information-piel">
+    <!-- Sección de información de tipos de piel -->
+    <section id="informacion-piel" class="information-piel">
         <div class="section-header">
             <h2>Tipos de Piel</h2>
-            <p class="section-subtitulo">Explora que tipo de piel tienes</p>
+            <p class="section-subtitulo">Explora qué tipo de piel tienes</p>
         </div>
-        
+
         <div class="card-container">
             <div class="informacion-card">
                 <h3>Piel Normal</h3>
-                <p>Es una piel bien equilibrada, ni demasiado grasa ni demasiado seca. Su barrera cutánea funciona de manera óptima.</p>
+                <p>Es una piel bien equilibrada, ni demasiado grasa ni demasiado seca. Su barrera cutánea funciona de
+                    manera óptima.</p>
             </div>
 
             <div class="informacion-card">
                 <h3>Piel Seca</h3>
-                <p>La piel seca en el rostro puede deberse a una menor producción de aceites naturales, al estrés ambiental y a hábitos diarios que afectan la barrera cutánea. Identificar las causas de fondo facilita elegir el cuidado adecuado y mantener el equilibrio.</p>
+                <p>La piel seca en el rostro puede deberse a una menor producción de aceites naturales, al estrés
+                    ambiental y a hábitos diarios que afectan la barrera cutánea. Identificar las causas de fondo
+                    facilita elegir el cuidado adecuado y mantener el equilibrio.</p>
             </div>
 
             <div class="informacion-card">
                 <h3>Piel Grasa</h3>
-                <p>La piel grasa es un tipo de piel común que produce sebo en exceso, una sustancia oleosa natural generada por las glándulas sebáceas. Aunque el sebo ayuda a mantener la piel hidratada y la protege de los factores externos, cuando se produce en exceso puede causar varios problemas. La piel grasa suele lucir brillante o con aspecto grasoso, especialmente en la zona T del rostro, que incluye frente, nariz y barbilla.</p>
+                <p>La piel grasa es un tipo de piel común que produce sebo en exceso, una sustancia oleosa natural
+                    generada por las glándulas sebáceas. Aunque el sebo ayuda a mantener la piel hidratada y la protege
+                    de los factores externos, cuando se produce en exceso puede causar varios problemas. La piel grasa
+                    suele lucir brillante o con aspecto grasoso, especialmente en la zona T del rostro, que incluye
+                    frente, nariz y barbilla.</p>
             </div>
         </div>
     </section>
@@ -152,32 +166,32 @@
         </div>
 
         <div class="card-container">
-            <!-- Tarjeta 1: Piel Normal -->
-            <div class="informacion-card" onclick="location.href='PielNormal.html'">
+            <a href="PielNormal.html" class="informacion-card">
                 <div>
                     <h3>Piel Normal</h3>
-                    <p>Equilibrada, sin exceso de grasa ni sequedad. Mantén tu rutina básica de limpieza e hidratación.</p>
+                    <p>Equilibrada, sin exceso de grasa ni sequedad. Mantén tu rutina básica de limpieza e hidratación.
+                    </p>
                 </div>
                 <span class="click-hint">Ver rutina completa →</span>
-            </div>
+            </a>
 
-            <!-- Tarjeta 2: Piel Seca -->
-            <div class="informacion-card" onclick="location.href='PielSeca.html'">
+            <a href="PielSeca.html" class="informacion-card">
                 <div>
                     <h3>Piel Seca</h3>
-                    <p>Necesita hidratación intensa. Opta por productos con ingredientes humectantes y ricos en aceites.</p>
+                    <p>Necesita hidratación intensa. Opta por productos con ingredientes humectantes y ricos en aceites.
+                    </p>
                 </div>
                 <span class="click-hint">Ver rutina completa →</span>
-            </div>
+            </a>
 
-            <!-- Tarjeta 3: Piel Grasa -->
-            <div class="informacion-card" onclick="location.href='PielGrasa.html'">
+            <a href="PielGrasa.html" class="informacion-card">
                 <div>
                     <h3>Piel Grasa</h3>
-                    <p>Control del brillo y prevenir la aparición de granos. Usa productos que regulen la producción de sebo.</p>
+                    <p>Control del brillo y prevenir la aparición de granos. Usa productos que regulen la producción de
+                        sebo.</p>
                 </div>
                 <span class="click-hint">Ver rutina completa →</span>
-            </div>
+            </a>
         </div>
     </section>
 
@@ -186,8 +200,9 @@
         <h2>Únete a la Comunidad Skiniverse</h2>
         <p>Recibe consejos personalizados y un 10% de descuento en tu primera compra.</p>
         <form class="formulario" id="newsletterForm">
-            <input type="text" placeholder="Tu nombre" required>
-            <input type="email" placeholder="Tu correo electrónico" required>
+            <input type="text" name="nombre" placeholder="Tu nombre" aria-label="Tu nombre" required>
+            <input type="email" name="correo" placeholder="Tu correo electrónico" aria-label="Tu correo electrónico"
+                required>
             <button type="submit" class="btn">Suscribirme</button>
         </form>
     </section>
