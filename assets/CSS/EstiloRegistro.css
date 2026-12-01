@@ -1,147 +1,94 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-    background-color: #f4f8fb;
-    color: #333;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #d9f1ee 0%, #e8e4fb 100%);
+  padding: 20px;
 }
 
-/* Navbar */
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #0d5f8a;
-    padding: 15px 40px;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
+.registro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 900px;
+  background: #fff;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(30, 60, 90, .18);
 }
 
-.logo {
-    color: white;
-    font-size: 24px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+/* Lado decorativo */
+.registro__lado {
+  background: linear-gradient(160deg, #0b5f85, #26a69a);
+  color: #fff;
+  padding: 44px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
 }
+.logo { color: #fff; font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+.registro__lado h2 { font-size: 1.8rem; line-height: 1.25; }
+.registro__lado p { opacity: .85; }
 
-.navbar nav ul {
-    display: flex;
-    list-style: none;
-    align-items: center;
-    gap: 20px;
+/* Formulario */
+.registro__form { padding: 44px 40px; }
+.registro__form h1 { color: #0b3b53; font-size: 1.8rem; }
+.sub { color: #6b7f8c; margin: 6px 0 28px; }
+
+.campo { position: relative; margin-bottom: 20px; }
+.campo input {
+  width: 100%;
+  padding: 16px 14px 8px;
+  border: 1.5px solid #d5e1e8;
+  border-radius: 12px;
+  font-size: 1rem;
+  background: #f8fbfc;
+  outline: none;
+  transition: .2s;
 }
-
-.navbar nav ul li a {
-    color: white;
-    text-decoration: none;
-    font-size: 15px;
-    transition: opacity 0.3s;
+.campo label {
+  position: absolute;
+  left: 14px; top: 14px;
+  color: #7a8f9b;
+  pointer-events: none;
+  transition: .2s;
 }
-
-.navbar nav ul li a:hover {
-    opacity: 0.8;
+.campo input:focus,
+.campo input:not(:placeholder-shown) { border-color: #26a69a; background: #fff; }
+.campo input:focus + label,
+.campo input:not(:placeholder-shown) + label {
+  top: 4px; font-size: .72rem; color: #26a69a; font-weight: 600;
 }
+.campo input:focus { box-shadow: 0 0 0 4px rgba(38, 166, 154, .15); }
 
-/* Contenedor del Registro */
-.auth-container {
-    max-width: 450px;
-    margin: 40px auto;
-    background: #ffffff;
-    padding: 40px;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #0b5f85, #26a69a);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
 }
+button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(11, 95, 133, .3); }
 
-.auth-container h2 {
-    color: #0a3c58;
-    margin-bottom: 8px;
-    text-align: center;
-    font-size: 26px;
-}
+.mensaje { min-height: 20px; margin-bottom: 12px; font-size: .9rem; text-align: center; }
+.mensaje.error { color: #d64545; }
+.mensaje.exito { color: #1e9e6a; }
 
-.auth-container p {
-    color: #666;
-    font-size: 14px;
-    text-align: center;
-    margin-bottom: 25px;
-}
+.login { text-align: center; margin-top: 20px; color: #5a6b75; font-size: .92rem; }
+.login a { color: #0b5f85; font-weight: 700; text-decoration: none; }
 
-.form-group {
-    margin-bottom: 18px;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 14px;
-    color: #0a3c58;
-    font-weight: 600;
-}
-
-.form-group input {
-    width: 100%;
-    padding: 12px 16px;
-    border: 1px solid #cce0eb;
-    border-radius: 10px;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.3s;
-}
-
-.form-group input:focus {
-    border-color: #0d5f8a;
-}
-
-.btn-submit {
-    width: 100%;
-    padding: 12px;
-    background-color: #0d5f8a;
-    color: white;
-    border: none;
-    border-radius: 25px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 10px;
-    transition: background 0.3s;
-}
-
-.btn-submit:hover {
-    background-color: #0a3c58;
-}
-
-.auth-footer {
-    text-align: center;
-    margin-top: 20px;
-    font-size: 14px;
-}
-
-.auth-footer a {
-    color: #0d5f8a;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-.error-message {
-    color: #d9534f;
-    font-size: 13px;
-    margin-top: 10px;
-    text-align: center;
-    display: none;
-}
-
-footer {
-    background-color: #0a3c58;
-    color: white;
-    text-align: center;
-    padding: 20px;
-    font-size: 14px;
-    margin-top: 40px;
+@media (max-width: 720px) {
+  .registro { grid-template-columns: 1fr; }
+  .registro__lado { padding: 28px; }
+  .registro__lado h2 { font-size: 1.4rem; }
+  .registro__form { padding: 30px 24px; }
 }
