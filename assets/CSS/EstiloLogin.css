@@ -177,39 +177,12 @@ button[type="reset"]:hover {
     background: #d8ecfa;
 }
 
-.btn-google {
+.contenedor-boton-google {
     width: 100%;
+    min-height: 44px;
     display: flex;
-    align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 14px 16px;
-    background: #ffffff;
-    color: #345b76;
-    border: 1.5px solid #c8e3f5;
-    border-radius: 13px;
-    font-size: 14px;
-    font-weight: 700;
-    box-shadow: 0 6px 16px rgba(67, 128, 170, 0.1);
-}
-
-.btn-google:hover {
-    background: #f4faff;
-    border-color: #72bce8;
-    transform: translateY(-2px);
-}
-
-.icono-google {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #e8f4fc, #cde7f8);
-    color: #378ac2;
-    font-weight: 800;
-    font-size: 13px;
 }
 
 .texto-link {
@@ -228,124 +201,6 @@ button[type="reset"]:hover {
 .texto-link a:hover {
     color: #236b9b;
     text-decoration: underline;
-}
-
-/* ===== MODAL SELECTOR DE CUENTA GOOGLE ===== */
-.modal-google {
-    position: fixed;
-    inset: 0;
-    background: rgba(34, 76, 108, 0.35);
-    backdrop-filter: blur(5px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    z-index: 100;
-}
-
-.modal-google.oculto {
-    display: none;
-}
-
-.modal-google-caja {
-    width: 100%;
-    max-width: 410px;
-    background: #ffffff;
-    border-radius: 24px;
-    padding: 28px 24px;
-    box-shadow: 0 22px 50px rgba(45, 98, 136, 0.25);
-    border: 1px solid #d8ecfa;
-}
-
-.modal-google-caja h3 {
-    color: #345b76;
-    font-size: 20px;
-    text-align: center;
-    margin-bottom: 6px;
-}
-
-.modal-google-sub {
-    color: #7a9bb2;
-    font-size: 13px;
-    text-align: center;
-    margin-bottom: 16px;
-}
-
-.buscar-google {
-    padding: 12px 14px;
-    margin-bottom: 14px;
-    font-size: 13px;
-}
-
-.lista-cuentas-google {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-height: 220px;
-    overflow-y: auto;
-    margin-bottom: 16px;
-}
-
-.item-cuenta-google {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    text-align: left;
-    background: #f5faff;
-    border: 1.5px solid #d4eaf9;
-    border-radius: 14px;
-    color: #345b76;
-}
-
-.item-cuenta-google:hover {
-    background: #e6f4fd;
-    border-color: #69b3e3;
-    transform: translateY(-1px);
-}
-
-.avatar-google {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #72bce8, #438fca);
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 14px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.info-cuenta-google {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.nombre-cuenta-google {
-    font-size: 14px;
-    font-weight: 700;
-    color: #345b76;
-}
-
-.correo-cuenta-google {
-    font-size: 12px;
-    color: #6f92aa;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.btn-cancelar-modal {
-    width: 100%;
-    padding: 12px;
-    background: #e5f3fc;
-    color: #4b7d9e;
-    border: 1px solid #c9e5f6;
-    font-size: 14px;
 }
 
 @keyframes aparecer {
@@ -373,5 +228,4 @@ button[type="reset"]:hover {
     .grupo-botones {
         flex-direction: column;
     }
-
 }
