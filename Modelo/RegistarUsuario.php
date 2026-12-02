@@ -1,6 +1,8 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 
+require_once __DIR__ . '/../config/Conexion.php';
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['ok' => false, 'mensaje' => 'Método no permitido.']);
     exit;
@@ -25,12 +27,8 @@ if ($password !== $confirmar) {
 }
 
 try {
-    $pdo = new PDO(
-        "mysql:host=localhost;dbname=skiniverse;charset=utf8mb4",
-        "root",
-        "",
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-    );
+    $conexion = new Conexion();
+    $pdo = $conexion->conectar();
 
     $existe = $pdo->prepare("SELECT idUsuario FROM usuarios WHERE Correo = ?");
     $existe->execute([$correo]);
@@ -46,6 +44,6 @@ try {
     $stmt->execute([$nombre, $correo, password_hash($password, PASSWORD_DEFAULT)]);
 
     echo json_encode(['ok' => true, 'mensaje' => '¡Cuenta creada con éxito!']);
-} catch (Exception $e) {
+} catch (Throwable $e) {
     echo json_encode(['ok' => false, 'mensaje' => 'Error: ' . $e->getMessage()]);
 }
