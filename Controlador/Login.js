@@ -64,7 +64,8 @@ class AutenticadorGoogleReal {
             return;
         }
 
-        if (!this.#clientId || this.#clientId.startsWith("TU_CLIENT_ID")) {
+        const clientIdLimpio = String(this.#clientId || "").trim();
+        if (!clientIdLimpio || !clientIdLimpio.endsWith(".apps.googleusercontent.com")) {
             this.#onError?.("Configura tu Client ID real de Google Cloud en Login.js.");
             return;
         }
@@ -75,7 +76,7 @@ class AutenticadorGoogleReal {
             if (!googleId || !contenedor) return false;
 
             googleId.initialize({
-                client_id: this.#clientId,
+                client_id: clientIdLimpio,
                 callback: (respuesta) => this.#procesarTokenGoogle(respuesta)
             });
 
@@ -111,7 +112,7 @@ class AutenticadorGoogleReal {
             const datos = this.#decodificarJwt(token);
             const emisoresValidos = ["accounts.google.com", "https://accounts.google.com"];
             const esEmisorReal = emisoresValidos.includes(datos.iss);
-            const esAudienciaCorrecta = datos.aud === this.#clientId;
+            const esAudienciaCorrecta = datos.aud === String(this.#clientId || "").trim();
             const tieneCuentaVerificada = Boolean(datos.sub && datos.email && datos.email_verified);
 
             if (!esEmisorReal || !esAudienciaCorrecta || !tieneCuentaVerificada) {
@@ -250,7 +251,7 @@ class Login {
 
 document.addEventListener("DOMContentLoaded", () => {
     const login = new Login({
-        clientIdGoogle: "TU_CLIENT_ID_DE_GOOGLE.apps.googleusercontent.com",
+        clientIdGoogle: "954896025303-bj9atg3e6d5qrpjpe5ig702b9t2rou7m.apps.googleusercontent.com",
         rutaPrincipal: "./PaginaPrincipal.html"
     });
     login.iniciar();

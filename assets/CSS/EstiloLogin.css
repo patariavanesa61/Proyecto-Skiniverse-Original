@@ -177,12 +177,41 @@ button[type="reset"]:hover {
     background: #d8ecfa;
 }
 
-.contenedor-boton-google {
+.btn-google {
     width: 100%;
-    min-height: 44px;
+    padding: 13px 16px;
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
+    gap: 11px;
+    background: linear-gradient(135deg, #58a9df, #357fb8);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    border-radius: 13px;
+    box-shadow: 0 7px 16px rgba(53, 127, 184, 0.24);
+    transition: 0.3s ease;
+}
+
+.btn-google:hover {
+    background: linear-gradient(135deg, #4397d1, #276ba0);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(53, 127, 184, 0.32);
+}
+
+.btn-google:active {
+    transform: translateY(0);
+}
+
+.icono-google {
+    flex-shrink: 0;
+    background: #ffffff;
+    padding: 3px;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
 }
 
 .texto-link {
