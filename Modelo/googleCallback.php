@@ -4,10 +4,6 @@
 session_start();
 require_once __DIR__ . '/../config/Conexion.php';
 
-$clientId = "954896025303-bj9atg3e6d5qrpjpe5ig702b9t2rou7m.apps.googleusercontent.com";
-$clientSecret = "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";
-$redirectUri = "http://localhost/Proyecto-Skiniverse-Original/Modelo/googleCallback.php";
-
 if (!isset($_GET['code']) || !isset($_GET['state']) || !isset($_SESSION['oauth2_state']) || $_GET['state'] !== $_SESSION['oauth2_state']) {
     die("Error de validación en el inicio de sesión con Google.");
 }
