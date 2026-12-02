@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="../assets/CSS/EstiloAdmin.css">
 
     <style>
-        /* Resetear la margen y las fuentes */
+        /* Resetear márgenes y configurar tipografía base para todos los elementos */
         * {
             margin: 0;
             padding: 0;
@@ -60,18 +60,6 @@
             background-color: #48336d;
             color: white;
         }
-        .badge-rol {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            background-color: #f3f0f8;
-            color: #261742;
-        }
-        .d-none {
-            display: none !important;
-        }
     </style>
 </head>
 
@@ -108,22 +96,12 @@
                 <input type="text" id="buscarPedidoTop" placeholder="Buscar pedidos, clientes..." style="border: none; outline: none; margin-left: 10px; width: 100%;">
             </div>
 
-            <!-- Selector para diferenciar vista Administrador vs Usuario -->
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <span id="badgeRolPanel" class="badge-rol">Panel Administrador</span>
-                <select id="selectorVista" style="padding: 8px 12px; border-radius: 10px; border: 1px solid #e0def4; background: white; font-size: 13px;">
-                    <option value="admin">Vista Administrador</option>
-                    <option value="usuario">Vista Usuario</option>
-                </select>
-                <div id="contenedorFiltroUsuario" class="d-none">
-                    <input type="number" id="filtroIdUsuario" placeholder="ID Usuario" value="1" style="width: 110px; padding: 8px 10px; border-radius: 10px; border: 1px solid #e0def4; background: white; font-size: 13px;">
-                </div>
-            </div>
-
+            <!-- Perfil fijo de Administrador -->
             <div class="user-profile" style="display: flex; align-items: center; gap: 12px;">
-                <div class="avatar" style="background-color: #48336d; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">Tú</div>
+                <div class="avatar" style="background-color: #48336d; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">KR</div>
                 <div class="user-info">
-                    <h4 id="etiquetaPerfil" style="font-size: 12px; color: #777;">Administrador</h4>
+                    <h4 id="nombreAdmin" style="font-size: 14px; color: #261742; margin-bottom: 2px;">Karen Rincón</h4>
+                    <span id="etiquetaPerfil" style="font-size: 12px; color: #777;">Administrador</span>
                 </div>
             </div>
         </div>
@@ -132,7 +110,7 @@
         <div class="page-header" style="background: white; padding: 25px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
             <div>
                 <h1 id="tituloPanelPedidos" style="font-size: 22px; color: #261742;">Pedidos</h1>
-                <p id="subtituloPanelPedidos" style="font-size: 13px; color: #777;">Gestiona y da seguimiento a todos los pedidos.</p>
+                <p id="subtituloPanelPedidos" style="font-size: 13px; color: #777;">Gestiona y da seguimiento a todos los pedidos de Skiniverse.</p>
             </div>
             <button type="button" id="btnExportarReporte" onclick="window.print()" style="background-color: #48336d; color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer;">⬇️ Exportar Reporte</button>
         </div>
@@ -148,7 +126,7 @@
 
         <!-- Buscador y filtro de estado -->
         <div style="display: flex; gap: 15px; margin-bottom: 20px;">
-            <input type="text" id="buscarPedido" placeholder="Buscar por número de pedido o ID de usuario..." style="flex: 1; padding: 10px 15px; border-radius: 10px; border: 1px solid #e0def4; outline: none; background: white;">
+            <input type="text" id="buscarPedido" placeholder="Buscar por número de pedido o cliente..." style="flex: 1; padding: 10px 15px; border-radius: 10px; border: 1px solid #e0def4; outline: none; background: white;">
             <select id="filtroEstado" style="padding: 10px 15px; border-radius: 10px; border: 1px solid #e0def4; background: white;">
                 <option value="Todos">Todos los estados</option>
                 <option value="Pendiente">Pendiente</option>
@@ -164,7 +142,7 @@
                 <thead>
                     <tr style="background-color: #f8f7fc;">
                         <th style="padding: 15px 20px; font-size: 13px; color: #555;">N.° Pedido</th>
-                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Cliente (ID)</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Cliente</th>
                         <th style="padding: 15px 20px; font-size: 13px; color: #555;">Fecha</th>
                         <th style="padding: 15px 20px; font-size: 13px; color: #555;">Total</th>
                         <th style="padding: 15px 20px; font-size: 13px; color: #555;">Estado</th>
