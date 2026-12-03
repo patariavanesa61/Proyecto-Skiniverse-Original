@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo y Tienda - Skiniverse</title>
     <!-- Enlace al archivo de Estilos -->
-    <link rel="stylesheet" href="../assets/CSS/EstiloCatalogo.css">
+    <link rel="stylesheet" href="../assets/CSS/EstiloCatalogoHombre.css">
 </head>
 <body>
 
@@ -78,8 +78,8 @@
         <div class="modal-box">
             <h2 style="color: var(--marron-oscuro);">💳 Pasarela de Pago Segura</h2>
             <form class="checkout-form" onsubmit="procesarPago(event)">
-                <label style="color: var(--texto-secundario);">Nombre del Titular</label>
-                <input type="text" required placeholder="Ej. Dalgi Quintero">
+                <label style="color: var(--texto-secundario);">Dirección de Envío</label>
+                <input type="text" id="direccionEnvio" required placeholder="Ciudad, Barrio, Calle...">
                 
                 <label style="color: var(--texto-secundario);">Número de Tarjeta</label>
                 <input type="text" required placeholder="**** **** **** 1234" maxlength="19">
