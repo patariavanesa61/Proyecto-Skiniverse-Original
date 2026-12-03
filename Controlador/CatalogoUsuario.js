@@ -70,7 +70,10 @@ function renderizarCatalogo() {
                 <div class="product-body">
                     <span class="product-category">${p.categoria || 'General'}</span>
                     <h3 class="product-title">${p.nombre}</h3>
-                    <p class="product-skin">Para: ${p.tipoPiel}</p> </div> <div class="product-footer"> <span class="product-price">$${Number(p.precio).toFixed(2)}</span>
+                    <p class="product-skin">Para: ${p.tipoPiel}</p>
+                </div>
+                <div class="product-footer">
+                    <span class="product-price">$${Number(p.precio).toFixed(2)}</span>
                     <div>
                         <a href="DetalleUsuario.html?id=${p.id}" class="btn-detail">Ver</a>
                         <button type="button" class="btn-cart" onclick="agregarCarrito(${p.id})">🛒 Añadir</button>
@@ -117,7 +120,6 @@ function actualizarContadores() {
     document.getElementById('favCount').innerText = favoritos.length;
 }
 
-// Función para mostrar el modal de Favoritos con botón de eliminar
 function abrirFavoritos() {
     const lista = document.getElementById('listaFavoritos');
     lista.innerHTML = '';
@@ -129,4 +131,141 @@ function abrirFavoritos() {
         favoritos.forEach((item, index) => {
             lista.innerHTML += `
                 <div class="cart-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde-suave);">
-                    <div style="display: flex; align-items:
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <img src="${item.imagen}" width="35" height="35" style="object-fit: contain; border-radius: 4px;">
+                        <div>
+                            <strong style="color: var(--marron-oscuro); display: block; font-size: 0.95rem;">${item.nombre}</strong>
+                            <span style="color: var(--texto-secundario); font-size: 0.85rem;">$${Number(item.precio).toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="eliminarDeFavoritos(${index})" title="Quitar de favoritos" style="background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: background 0.2s;">
+                        🗑️ Quitar
+                    </button>
+                </div>
+            `;
+        });
+    }
+    document.getElementById('modalFavoritos').style.display = 'flex';
+}
+
+function eliminarDeFavoritos(index) {
+    let favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
+    favoritos.splice(index, 1);
+    localStorage.setItem('skiniverse_favoritos', JSON.stringify(favoritos));
+    actualizarContadores();
+    renderizarCatalogo();
+    abrirFavoritos();
+}
+
+function abrirCarrito() {
+    const lista = document.getElementById('listaCarrito');
+    lista.innerHTML = '';
+    let carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
+    let total = 0;
+
+    if (carrito.length === 0) {
+        lista.innerHTML = `<p style="text-align: center; color: var(--texto-secundario); padding: 15px;">Tu carrito está vacío.</p>`;
+    } else {
+        carrito.forEach((item, index) => {
+            total += Number(item.precio || 0);
+            lista.innerHTML += `
+                <div class="cart-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde-suave);">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <img src="${item.imagen}" width="35" height="35" style="object-fit: contain; border-radius: 4px;">
+                        <div>
+                            <strong style="color: var(--marron-oscuro); display: block; font-size: 0.95rem;">${item.nombre}</strong>
+                            <span style="color: var(--texto-secundario); font-size: 0.85rem;">$${Number(item.precio).toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="eliminarDelCarrito(${index})" title="Eliminar producto" style="background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: background 0.2s;">
+                        🗑️ Eliminar
+                    </button>
+                </div>
+            `;
+        });
+    }
+    document.getElementById('cartTotal').innerText = total.toFixed(2);
+    document.getElementById('modalCarrito').style.display = 'flex';
+}
+
+function eliminarDelCarrito(index) {
+    let carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
+    carrito.splice(index, 1);
+    localStorage.setItem('skiniverse_carrito', JSON.stringify(carrito));
+    actualizarContadores();
+    abrirCarrito();
+}
+
+function abrirCheckout() {
+    let carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
+    if (carrito.length === 0) {
+        alert("Tu carrito está vacío.");
+        return;
+    }
+    cerrarModal('modalCarrito');
+    document.getElementById('modalCheckout').style.display = 'flex';
+}
+
+async function procesarPago(e) {
+    e.preventDefault();
+
+    const carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
+    if (carrito.length === 0) {
+        alert("Tu carrito está vacío.");
+        return;
+    }
+
+    const inputNombre = document.getElementById('nombreCompleto');
+    const inputDireccion = document.getElementById('direccionEnvio');
+    const nombreCompleto = inputNombre ? inputNombre.value.trim() : '';
+    const direccionEntrega = inputDireccion ? inputDireccion.value.trim() : '';
+
+    if (!nombreCompleto) {
+        alert("Por favor ingresa tu nombre completo.");
+        return;
+    }
+
+    if (!direccionEntrega) {
+        alert("Por favor ingresa una dirección de envío.");
+        return;
+    }
+
+    const total = carrito.reduce((acc, item) => acc + Number(item.precio || 0), 0);
+
+    try {
+        const resp = await fetch('../Modelo/guardar_pedido.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nombreCompleto,
+                direccionEntrega,
+                total
+            })
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok || !data.ok) {
+            alert(data.error || "No se pudo registrar el pedido en la base de datos.");
+            return;
+        }
+
+        alert(`¡Pago procesado con éxito! Pedido #SKN-${String(data.idPedido).padStart(5, '0')} enviado a entregas.`);
+        localStorage.removeItem('skiniverse_carrito');
+        actualizarContadores();
+        e.target.reset();
+        cerrarModal('modalCheckout');
+    } catch (err) {
+        alert("Error de conexión al guardar el pedido.");
+    }
+}
+
+function cerrarModal(id) {
+    document.getElementById(id).style.display = 'none';
+}
+
+function cerrarSesion() {
+    if (confirm("¿Estás segura de que deseas cerrar sesión?")) {
+        window.location.href = "Login.html";
+    }
+}
