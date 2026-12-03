@@ -1,37 +1,31 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
+ini_set('display_errors', 0);
+error_reporting(E_ALL);
+
 require_once __DIR__ . '/../config/Conexion.php';
 
+if (!isset($pdo) || !($pdo instanceof PDO)) {
+    http_response_code(500);
+    echo json_encode([
+        'ok' => false,
+        'mensaje' => 'No se encontró la conexión $pdo en config/Conexion.php.'
+    ]);
+    exit;
+}
+
 $accion = $_GET['accion'] ?? $_POST['accion'] ?? 'listar';
-$vista  = $_GET['vista'] ?? $_POST['vista'] ?? 'admin'; // 'admin' o 'usuario'
+$vista  = 'admin'; // Panel principal de administrador
 
 try {
     if ($accion === 'listar') {
         $buscar = trim($_GET['buscar'] ?? '');
         $estado = trim($_GET['estado'] ?? 'Todos');
-        $idUsuario = isset($_GET['idUsuario']) && $_GET['idUsuario'] !== '' ? (int)$_GET['idUsuario'] : null;
 
         $sql = "SELECT IdPedido, IdUsuario, Total, Estado, FechaPedido
                 FROM pedidos
                 WHERE 1=1";
         $params = [];
-
-        // Si es vista de usuario, solo muestra los pedidos de ese IdUsuario
-        if ($vista === 'usuario') {
-            if ($idUsuario === null) {
-                echo json_encode([
-                    'ok' => false,
-                    'mensaje' => 'Falta el IdUsuario para mostrar los pedidos del cliente.'
-                ]);
-                exit;
-            }
-            $sql .= " AND IdUsuario = :idUsuario";
-            $params[':idUsuario'] = $idUsuario;
-        } elseif ($idUsuario !== null) {
-            // En vista admin, si se filtra por un IdUsuario específico
-            $sql .= " AND IdUsuario = :idUsuario";
-            $params[':idUsuario'] = $idUsuario;
-        }
 
         if ($buscar !== '') {
             $sql .= " AND (CAST(IdPedido AS CHAR) LIKE :buscar OR CAST(IdUsuario AS CHAR) LIKE :buscar)";
@@ -47,25 +41,24 @@ try {
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
-        $pedidos = $stmt->fetchAll();
+        $pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // Estadísticas según la misma regla (todos si es admin, solo suyos si es usuario)
         $sqlStats = "SELECT
                         COUNT(*) AS totalPedidos,
                         COALESCE(SUM(Total), 0) AS montoTotal,
-                        SUM(CASE WHEN Estado = 'Pendiente' THEN 1 ELSE 0 END) AS pendientes,
-                        SUM(CASE WHEN Estado = 'Completado' THEN 1 ELSE 0 END) AS completados
+                        SUM(CASE WHEN Estado = 'Completado' THEN 1 ELSE 0 END) AS completados,
+                        SUM(CASE WHEN Estado IN ('En proceso', 'Pendiente') THEN 1 ELSE 0 END) AS enProceso,
+                        SUM(CASE WHEN Estado = 'Cancelado' THEN 1 ELSE 0 END) AS cancelados
                      FROM pedidos";
-        $paramsStats = [];
 
-        if ($vista === 'usuario' && $idUsuario !== null) {
-            $sqlStats .= " WHERE IdUsuario = :idUsuario";
-            $paramsStats[':idUsuario'] = $idUsuario;
-        }
-
-        $stmtStats = $pdo->prepare($sqlStats);
-        $stmtStats->execute($paramsStats);
-        $stats = $stmtStats->fetch();
+        $stmtStats = $pdo->query($sqlStats);
+        $stats = $stmtStats->fetch(PDO::FETCH_ASSOC) ?: [
+            'totalPedidos' => 0,
+            'montoTotal' => 0,
+            'completados' => 0,
+            'enProceso' => 0,
+            'cancelados' => 0
+        ];
 
         echo json_encode([
             'ok' => true,
@@ -77,15 +70,6 @@ try {
     }
 
     if ($accion === 'actualizarEstado') {
-        if ($vista !== 'admin') {
-            http_response_code(403);
-            echo json_encode([
-                'ok' => false,
-                'mensaje' => 'Solo el administrador puede cambiar el estado de un pedido.'
-            ]);
-            exit;
-        }
-
         $idPedido = isset($_POST['idPedido']) ? (int)$_POST['idPedido'] : 0;
         $nuevoEstado = trim($_POST['estado'] ?? '');
         $estadosPermitidos = ['Pendiente', 'En proceso', 'Completado', 'Cancelado'];
@@ -115,7 +99,7 @@ try {
         'ok' => false,
         'mensaje' => 'Acción no reconocida.'
     ]);
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     http_response_code(500);
     echo json_encode([
         'ok' => false,
