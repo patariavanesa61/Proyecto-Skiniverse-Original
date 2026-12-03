@@ -295,3 +295,23 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     login.iniciar();
 });
+<div id="modalGeneroCatalogo" class="modal-genero" style="display: none;" aria-hidden="true">
+    <div class="modal-genero__contenido">
+        <h3>¡Bienvenid@ a Skiniverse!</h3>
+        <p class="modal-genero__subtitulo">Elige el catálogo que deseas explorar:</p>
+
+        <div class="tarjetas-genero">
+            <button type="button" id="tarjetaHombre" class="tarjeta-genero tarjeta-genero--hombre" data-genero="hombre">
+                <span class="tarjeta-genero__badge">Catálogo</span>
+                <span class="tarjeta-genero__titulo">Hombre</span>
+                <span class="tarjeta-genero__desc">Ir al catálogo de hombre</span>
+            </button>
+
+            <button type="button" id="tarjetaMujer" class="tarjeta-genero tarjeta-genero--mujer" data-genero="mujer">
+                <span class="tarjeta-genero__badge">Catálogo</span>
+                <span class="tarjeta-genero__titulo">Mujer</span>
+                <span class="tarjeta-genero__desc">Ir al catálogo de mujer</span>
+            </button>
+        </div>
+    </div>
+</div>
