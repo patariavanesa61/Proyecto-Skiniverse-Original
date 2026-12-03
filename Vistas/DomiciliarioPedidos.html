@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Domiciliario - Skiniverse</title>
+    <link rel="stylesheet" href="../assets/CSS/EstiloAdmin.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f3f0f8;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 260px;
+            background-color: #261742;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 25px 20px;
+        }
+        .sidebar .logo-area h2 { color: #fff; }
+        .sidebar .logo-area p { color: #bca5ff; font-size: 12px; }
+        .nav-menu { list-style: none; margin-top: 30px; }
+        .nav-menu li { padding: 10px 15px; border-radius: 8px; margin-bottom: 8px; transition: background 0.2s; }
+        .nav-menu li.active, .nav-menu li:hover { background-color: #48336d; }
+        .nav-menu a { color: white; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+
+        /* Estilos del Modal de Evidencia */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra Lateral del Domiciliario -->
+    <div class="sidebar">
+        <div class="sidebar-top">
+            <div class="logo-area">
+                <span style="font-size: 28px;">🛵</span>
+                <h2>Skiniverse</h2>
+                <p>Portal de Domis</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="active"><a href="DomiciliarioPedidos.html">📦 Pedidos Disponibles</a></li>
+                <li><a href="#" onclick="alert('Próximamente: Historial de mis entregas')">📋 Mis Entregas</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <a href="Login.html" style="color: #fecdd3; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 600;">🚪 Cerrar sesión</a>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div class="main-content" style="flex: 1; padding: 30px; overflow-y: auto;">
+
+        <!-- Barra superior -->
+        <div class="top-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <div class="search-bar-top" style="background: white; padding: 10px 20px; border-radius: 30px; display: flex; align-items: center; width: 300px; border: 1px solid #e0def4;">
+                <span>🔍</span>
+                <input id="inputBuscarPedido" type="text" placeholder="Buscar dirección o pedido..." style="border: none; margin-left: 10px; outline: none; width: 100%;">
+            </div>
+            <div class="user-profile" style="display: flex; align-items: center; gap: 12px;">
+                <div class="avatar" style="background-color: #48336d; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">D</div>
+                <div class="user-info">
+                    <h4 style="font-size: 13px; color: #261742;">Carlos Repartidor</h4>
+                    <p style="font-size: 11px; color: #777;">Domiciliario Activo</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cabecera de la sección -->
+        <div class="page-header" style="background: white; padding: 25px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <div>
+                <h1 style="font-size: 22px; color: #261742;">Gestión de Entregas</h1>
+                <p style="font-size: 13px; color: #777;">Revisa los pedidos listos, acéptalos y sube tu evidencia fotográfica al entregar.</p>
+            </div>
+        </div>
+
+        <!-- Tabla de Pedidos Asignados / Disponibles -->
+        <div style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="background-color: #f8f7fc;">
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">N.° Pedido</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Cliente / Dirección</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Total a Cobrar</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Estado Actual</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Acciones del Domiciliario</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPedidosBody">
+                    <tr>
+                        <td colspan="5" style="padding: 20px; text-align: center; color: #777;">Cargando pedidos...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal para Adjuntar la Evidencia Fotográfica -->
+    <div id="modalEvidencia" class="modal">
+        <div class="modal-content">
+            <h3 id="tituloModalEvidencia" style="color: #261742; margin-bottom: 10px;">Evidencia de Entrega</h3>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Toma o selecciona una foto del paquete entregado en la dirección correcta para validar el servicio.</p>
+
+            <form id="formEvidencia" onsubmit="guardarEntrega(event)">
+                <div style="margin-bottom: 15px;">
+                    <label style="font-size: 12px; font-weight: bold; color: #444; display: block; margin-bottom: 5px;">Fotografía del paquete / fachada:</label>
+                    <input type="file" id="fotoEvidencia" accept="image/*" capture="environment" required style="width: 100%; font-size: 12px; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="font-size: 12px; font-weight: bold; color: #444; display: block; margin-bottom: 5px;">Observaciones (Opcional):</label>
+                    <input type="text" id="obsEntrega" placeholder="Ej. Recibió el cliente en la puerta" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px;">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" onclick="cerrarModalEvidencia()" style="background: #e2e8f0; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;">Cancelar</button>
+                    <button type="submit" style="background: #10b981; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;">Confirmar Entrega</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let pedidosCargados = [];
+        let pedidoSeleccionado = null;
+
+        function formatearCodigo(idPedido) {
+            return `#SKN-${String(idPedido).padStart(5, '0')}`;
+        }
+
+        function formatearMoneda(valor) {
+            return Number(valor || 0).toLocaleString('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                maximumFractionDigits: 2
+            });
+        }
+
+        function renderizarPedidos(lista) {
+            const tbody = document.getElementById('tablaPedidosBody');
+
+            if (!Array.isArray(lista) || lista.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="padding: 20px; text-align: center; color: #777;">
+                            No hay pedidos pendientes por entregar en este momento.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = lista.map(p => {
+                const codigo = formatearCodigo(p.IdPedido);
+                const cliente = p.ClienteNombre || `Usuario #${p.IdUsuario}`;
+                const direccion = p.DireccionEntrega || 'Sin dirección registrada';
+                const total = formatearMoneda(p.Total);
+                const estado = p.Estado || 'Pendiente';
+
+                return `
+                    <tr>
+                        <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;"><b>${codigo}</b></td>
+                        <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">
+                            ${cliente}<br>
+                            <small style="color: #777;">${direccion}</small>
+                        </td>
+                        <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">${total}</td>
+                        <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">
+                            <span style="background-color: #fef3c7; color: #92400e; padding: 5px 12px; border-radius: 20px; font-size: 12px;">🛵 ${estado}</span>
+                        </td>
+                        <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">
+                            <button onclick="abrirModalEvidencia(${p.IdPedido}, '${codigo}')" style="background: #48336d; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; color: white; font-size: 12px; font-weight: 600;">📸 Subir Evidencia y Finalizar</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function cargarPedidosDomiciliario() {
+            const tbody = document.getElementById('tablaPedidosBody');
+            try {
+                const resp = await fetch('../Modelo/obtener_pedidos_domi.php');
+                const data = await resp.json();
+
+                if (!data.ok) {
+                    throw new Error(data.error || 'No se pudieron cargar los pedidos');
+                }
+
+                pedidosCargados = Array.isArray(data.pedidos) ? data.pedidos : [];
+                renderizarPedidos(pedidosCargados);
+            } catch (err) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="padding: 20px; text-align: center; color: #b91c1c;">
+                            Error al cargar los pedidos desde la base de datos.
+                        </td>
+                    </tr>`;
+            }
+        }
+
+        function filtrarPedidos() {
+            const termino = document.getElementById('inputBuscarPedido').value.trim().toLowerCase();
+            if (!termino) {
+                renderizarPedidos(pedidosCargados);
+                return;
+            }
+
+            const filtrados = pedidosCargados.filter(p => {
+                const codigo = formatearCodigo(p.IdPedido).toLowerCase();
+                const cliente = (p.ClienteNombre || '').toLowerCase();
+                const direccion = (p.DireccionEntrega || '').toLowerCase();
+                return codigo.includes(termino) || cliente.includes(termino) || direccion.includes(termino);
+            });
+
+            renderizarPedidos(filtrados);
+        }
+
+        function abrirModalEvidencia(idPedido, codigo) {
+            pedidoSeleccionado = { IdPedido: idPedido, codigo };
+            document.getElementById('tituloModalEvidencia').textContent = `Evidencia de Entrega (${codigo})`;
+            document.getElementById('modalEvidencia').style.display = 'flex';
+        }
+
+        function cerrarModalEvidencia() {
+            document.getElementById('modalEvidencia').style.display = 'none';
+            document.getElementById('formEvidencia').reset();
+            pedidoSeleccionado = null;
+        }
+
+        function guardarEntrega(e) {
+            e.preventDefault();
+            alert(`¡Entrega del pedido ${pedidoSeleccionado?.codigo || ''} registrada con éxito!`);
+            cerrarModalEvidencia();
+            cargarPedidosDomiciliario();
+        }
+
+        document.getElementById('inputBuscarPedido').addEventListener('input', filtrarPedidos);
+        document.addEventListener('DOMContentLoaded', cargarPedidosDomiciliario);
+    </script>
+</body>
+</html>

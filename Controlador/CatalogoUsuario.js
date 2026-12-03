@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function poblarSelectorCategorias() {
     const select = document.getElementById('selectCategoria');
     let productos = JSON.parse(localStorage.getItem('skiniverse_productos')) || [];
-    
+
     const categoriasUnicas = [...new Set(productos.map(p => p.categoria ? p.categoria.trim() : 'General'))];
 
     let html = `<option value="" disabled selected>Productos por Categoria</option>`;
@@ -70,10 +70,7 @@ function renderizarCatalogo() {
                 <div class="product-body">
                     <span class="product-category">${p.categoria || 'General'}</span>
                     <h3 class="product-title">${p.nombre}</h3>
-                    <p class="product-skin">Para: ${p.tipoPiel}</p>
-                </div>
-                <div class="product-footer">
-                    <span class="product-price">$${Number(p.precio).toFixed(2)}</span>
+                    <p class="product-skin">Para: ${p.tipoPiel}</p> </div> <div class="product-footer"> <span class="product-price">$${Number(p.precio).toFixed(2)}</span>
                     <div>
                         <a href="DetalleUsuario.html?id=${p.id}" class="btn-detail">Ver</a>
                         <button type="button" class="btn-cart" onclick="agregarCarrito(${p.id})">🛒 Añadir</button>
@@ -132,101 +129,4 @@ function abrirFavoritos() {
         favoritos.forEach((item, index) => {
             lista.innerHTML += `
                 <div class="cart-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde-suave);">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <img src="${item.imagen}" width="35" height="35" style="object-fit: contain; border-radius: 4px;">
-                        <div>
-                            <strong style="color: var(--marron-oscuro); display: block; font-size: 0.95rem;">${item.nombre}</strong>
-                            <span style="color: var(--texto-secundario); font-size: 0.85rem;">$${Number(item.precio).toFixed(2)}</span>
-                        </div>
-                    </div>
-                    <button type="button" onclick="eliminarDeFavoritos(${index})" title="Quitar de favoritos" style="background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: background 0.2s;">
-                        🗑️ Quitar
-                    </button>
-                </div>
-            `;
-        });
-    }
-    document.getElementById('modalFavoritos').style.display = 'flex';
-}
-
-// Nueva función para eliminar un elemento de favoritos por su posición (índice)
-function eliminarDeFavoritos(index) {
-    let favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
-    
-    // Eliminamos el producto del arreglo de favoritos
-    favoritos.splice(index, 1);
-    
-    // Actualizamos el localStorage
-    localStorage.setItem('skiniverse_favoritos', JSON.stringify(favoritos));
-    
-    // Actualizamos el contador general, la grilla del catálogo (para cambiar el corazón ❤️ a 🤍) y refrescamos el modal
-    actualizarContadores();
-    renderizarCatalogo();
-    abrirFavoritos();
-}
-
-function abrirCarrito() {
-    const lista = document.getElementById('listaCarrito');
-    lista.innerHTML = '';
-    let carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
-    let total = 0;
-
-    if (carrito.length === 0) {
-        lista.innerHTML = `<p style="text-align: center; color: var(--texto-secundario); padding: 15px;">Tu carrito está vacío.</p>`;
-    } else {
-        carrito.forEach((item, index) => {
-            total += item.precio;
-            lista.innerHTML += `
-                <div class="cart-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde-suave);">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <img src="${item.imagen}" width="35" height="35" style="object-fit: contain; border-radius: 4px;">
-                        <div>
-                            <strong style="color: var(--marron-oscuro); display: block; font-size: 0.95rem;">${item.nombre}</strong>
-                            <span style="color: var(--texto-secundario); font-size: 0.85rem;">$${Number(item.precio).toFixed(2)}</span>
-                        </div>
-                    </div>
-                    <button type="button" onclick="eliminarDelCarrito(${index})" title="Eliminar producto" style="background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: background 0.2s;">
-                        🗑️ Eliminar
-                    </button>
-                </div>
-            `;
-        });
-    }
-    document.getElementById('cartTotal').innerText = total.toFixed(2);
-    document.getElementById('modalCarrito').style.display = 'flex';
-}
-
-function eliminarDelCarrito(index) {
-    let carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
-    carrito.splice(index, 1);
-    localStorage.setItem('skiniverse_carrito', JSON.stringify(carrito));
-    actualizarContadores();
-    abrirCarrito(); // Refresca el modal del carrito al instante
-}
-function abrirCheckout() {
-    let carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
-    if (carrito.length === 0) {
-        alert("Tu carrito está vacío.");
-        return;
-    }
-    cerrarModal('modalCarrito');
-    document.getElementById('modalCheckout').style.display = 'flex';
-}
-
-function procesarPago(e) {
-    e.preventDefault();
-    alert("¡Pago procesado con éxito! Gracias por tu compra en Skiniverse.");
-    localStorage.removeItem('skiniverse_carrito');
-    actualizarContadores();
-    cerrarModal('modalCheckout');
-}
-
-function cerrarModal(id) {
-    document.getElementById(id).style.display = 'none';
-}
-
-function cerrarSesion() {
-    if (confirm("¿Estás segura de que deseas cerrar sesión?")) {
-        window.location.href = "Login.html";
-    }
-}
+                    <div style="display: flex; align-items:
