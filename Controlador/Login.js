@@ -1,32 +1,3 @@
-class RepositorioUsuariosRegistrados {
-    #clave;
-
-    constructor(clave = "skiniverse_usuarios") {
-        this.#clave = clave;
-    }
-
-    #obtenerLista() {
-        try {
-            const raw = localStorage.getItem(this.#clave);
-            const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch {
-            return [];
-        }
-    }
-
-    validarCredenciales(email, password) {
-        const correoNormalizado = email.trim().toLowerCase();
-        const usuarios = this.#obtenerLista();
-
-        return usuarios.find((usuario) => {
-            const correoGuardado = String(usuario.email || usuario.correo || "").trim().toLowerCase();
-            const claveGuardada = String(usuario.password || usuario.contrasena || "");
-            return correoGuardado === correoNormalizado && claveGuardada === password;
-        }) || null;
-    }
-}
-
 class SesionSkiniverse {
     #clave;
 
@@ -150,10 +121,15 @@ class Login {
     #inputEmail;
     #inputPassword;
     #mensaje;
-    #repositorio;
     #sesion;
     #google;
-    #rutaPrincipal;
+    #endpointLogin;
+    #rutaCatalogoHombre;
+    #rutaCatalogoMujer;
+    #modalGenero;
+    #btnHombre;
+    #btnMujer;
+    #sesionPendiente;
 
     constructor({
         clientIdGoogle,
@@ -162,23 +138,34 @@ class Login {
         passwordId = "Password",
         btnGoogleId = "btnGoogleLogin",
         mensajeId = "mensajeEstado",
-        rutaPrincipal = "./PaginaPrincipal.html"
+        modalGeneroId = "modalGeneroCatalogo",
+        tarjetaHombreId = "tarjetaHombre",
+        tarjetaMujerId = "tarjetaMujer",
+        rutaCatalogoHombre = "./CatalogoHombre.html",
+        rutaCatalogoMujer = "./CatalogoMujer.html",
+        endpointLogin = "../Modelo/LoginUsuario.php"
     } = {}) {
         this.#form = document.getElementById(formId);
         this.#inputEmail = document.getElementById(emailId);
         this.#inputPassword = document.getElementById(passwordId);
         this.#mensaje = document.getElementById(mensajeId);
-        this.#repositorio = new RepositorioUsuariosRegistrados();
+        this.#modalGenero = document.getElementById(modalGeneroId);
+        this.#btnHombre = document.getElementById(tarjetaHombreId);
+        this.#btnMujer = document.getElementById(tarjetaMujerId);
         this.#sesion = new SesionSkiniverse();
-        this.#rutaPrincipal = rutaPrincipal;
+        this.#rutaCatalogoHombre = rutaCatalogoHombre;
+        this.#rutaCatalogoMujer = rutaCatalogoMujer;
+        this.#endpointLogin = endpointLogin;
+        this.#sesionPendiente = null;
 
         this.#google = new AutenticadorGoogleReal({
             clientId: clientIdGoogle,
             contenedorId: btnGoogleId,
             onCuentaGoogleValida: (cuentaGoogle) => {
-                this.#sesion.guardar(cuentaGoogle);
-                this.#mostrarMensaje("¡Bienvenid@ a Skiniverse!", "exito");
-                window.location.href = this.#rutaPrincipal;
+                this.#abrirSelectorCatalogo({
+                    ...cuentaGoogle,
+                    mensajeBienvenida: "¡Bienvenid@ a Skiniverse!"
+                });
             },
             onError: (msg) => this.#mostrarMensaje(msg, "error")
         });
@@ -190,6 +177,36 @@ class Login {
         this.#google.iniciar();
         this.#form.addEventListener("submit", (e) => this.#manejarLoginCorreo(e));
         this.#form.addEventListener("reset", () => this.#mostrarMensaje(""));
+
+        this.#btnHombre?.addEventListener("click", () => {
+            this.#confirmarCatalogo("hombre", this.#rutaCatalogoHombre);
+        });
+
+        this.#btnMujer?.addEventListener("click", () => {
+            this.#confirmarCatalogo("mujer", this.#rutaCatalogoMujer);
+        });
+    }
+
+    #abrirSelectorCatalogo(datosSesion) {
+        this.#sesionPendiente = datosSesion;
+        this.#mostrarMensaje(datosSesion.mensajeBienvenida || "¡Bienvenid@ a Skiniverse!", "exito");
+
+        if (this.#modalGenero) {
+            this.#modalGenero.style.display = "flex";
+            this.#modalGenero.setAttribute("aria-hidden", "false");
+        } else {
+            this.#sesion.guardar(datosSesion);
+            window.location.href = this.#rutaCatalogoMujer;
+        }
+    }
+
+    #confirmarCatalogo(genero, rutaDestino) {
+        const sesionCompleta = {
+            ...(this.#sesionPendiente || {}),
+            catalogoSeleccionado: genero
+        };
+        this.#sesion.guardar(sesionCompleta);
+        window.location.href = rutaDestino;
     }
 
     #validarFormulario(email, password) {
@@ -205,7 +222,7 @@ class Login {
         return { ok: true, email: correo, password };
     }
 
-    #manejarLoginCorreo(evento) {
+    async #manejarLoginCorreo(evento) {
         evento.preventDefault();
 
         const validacion = this.#validarFormulario(
@@ -218,28 +235,48 @@ class Login {
             return;
         }
 
-        const usuarioRegistrado = this.#repositorio.validarCredenciales(
-            validacion.email,
-            validacion.password
-        );
+        this.#mostrarMensaje("Verificando credenciales...", "info");
 
-        if (!usuarioRegistrado) {
-            this.#mostrarMensaje(
-                "No estás registrada o el correo y contraseña no coinciden. Regístrate primero.",
-                "error"
-            );
-            return;
+        try {
+            const cuerpo = new URLSearchParams({
+                correo: validacion.email,
+                password: validacion.password
+            });
+
+            const respuesta = await fetch(this.#endpointLogin, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+                },
+                body: cuerpo.toString()
+            });
+
+            if (!respuesta.ok) {
+                throw new Error(`Error HTTP ${respuesta.status}`);
+            }
+
+            const data = await respuesta.json();
+
+            if (!data.ok) {
+                this.#mostrarMensaje(
+                    data.mensaje || "No estás registrada o el correo y contraseña no coinciden. Regístrate primero.",
+                    "error"
+                );
+                return;
+            }
+
+            const usuario = data.usuario || {};
+            this.#abrirSelectorCatalogo({
+                id: usuario.id ?? null,
+                nombre: usuario.nombre || validacion.email.split("@")[0],
+                email: usuario.email || validacion.email,
+                rol: usuario.rol || "cliente",
+                proveedor: usuario.proveedor || "credenciales",
+                mensajeBienvenida: data.mensaje || "¡Bienvenid@ a Skiniverse!"
+            });
+        } catch (err) {
+            this.#mostrarMensaje("No se pudo conectar con el servidor.", "error");
         }
-
-        this.#sesion.guardar({
-            id: usuarioRegistrado.id ?? null,
-            nombre: usuarioRegistrado.nombre || validacion.email.split("@")[0],
-            email: validacion.email,
-            proveedor: "credenciales"
-        });
-
-        this.#mostrarMensaje("¡Bienvenid@ a Skiniverse!", "exito");
-        window.location.href = this.#rutaPrincipal;
     }
 
     #mostrarMensaje(texto, tipo = "info") {
@@ -252,7 +289,9 @@ class Login {
 document.addEventListener("DOMContentLoaded", () => {
     const login = new Login({
         clientIdGoogle: "954896025303-bj9atg3e6d5qrpjpe5ig702b9t2rou7m.apps.googleusercontent.com",
-        rutaPrincipal: "./PaginaPrincipal.html"
+        rutaCatalogoHombre: "./CatalogoHombre.html",
+        rutaCatalogoMujer: "./CatalogoMujer.html",
+        endpointLogin: "../Modelo/LoginUsuario.php"
     });
     login.iniciar();
 });

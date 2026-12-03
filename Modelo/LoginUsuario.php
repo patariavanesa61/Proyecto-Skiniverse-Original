@@ -1,0 +1,69 @@
+<?php
+declare(strict_types=1);
+
+header('Content-Type: application/json; charset=utf-8');
+session_start();
+
+require_once __DIR__ . '/../config/Conexion.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    echo json_encode(['ok' => false, 'mensaje' => 'Método no permitido.']);
+    exit;
+}
+
+$correo   = trim($_POST['correo'] ?? '');
+$password = $_POST['password'] ?? '';
+
+if ($correo === '' || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+    echo json_encode(['ok' => false, 'mensaje' => 'Ingresa un correo electrónico válido.']);
+    exit;
+}
+
+if ($password === '') {
+    echo json_encode(['ok' => false, 'mensaje' => 'Ingresa tu contraseña.']);
+    exit;
+}
+
+try {
+    $conexion = new Conexion();
+    $pdo = $conexion->conectar();
+
+    $stmt = $pdo->prepare(
+        "SELECT idUsuario, Nombre, Correo, `Contraseña`, Rol
+         FROM usuarios
+         WHERE Correo = ?
+         LIMIT 1"
+    );
+    $stmt->execute([$correo]);
+    $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$usuario || empty($usuario['Contraseña']) || !password_verify($password, (string) $usuario['Contraseña'])) {
+        echo json_encode([
+            'ok' => false,
+            'mensaje' => 'No estás registrada o el correo y contraseña no coinciden. Regístrate primero.'
+        ]);
+        exit;
+    }
+
+    session_regenerate_id(true);
+    $_SESSION['usuario'] = [
+        'id'     => (int) $usuario['idUsuario'],
+        'nombre' => $usuario['Nombre'],
+        'correo' => $usuario['Correo'],
+        'rol'    => $usuario['Rol'] ?? 'cliente',
+    ];
+
+    echo json_encode([
+        'ok' => true,
+        'mensaje' => '¡Bienvenid@ a Skiniverse!',
+        'usuario' => [
+            'id'        => (int) $usuario['idUsuario'],
+            'nombre'    => $usuario['Nombre'],
+            'email'     => $usuario['Correo'],
+            'rol'       => $usuario['Rol'] ?? 'cliente',
+            'proveedor' => 'credenciales',
+        ],
+    ]);
+} catch (Throwable $e) {
+    echo json_encode(['ok' => false, 'mensaje' => 'Error del servidor: ' . $e->getMessage()]);
+}
