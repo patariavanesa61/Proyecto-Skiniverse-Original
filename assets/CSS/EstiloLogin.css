@@ -258,6 +258,7 @@ button[type="reset"]:hover {
         flex-direction: column;
     }
 }
+
 /* Modal y tarjetas de selección de catálogo */
 .modal-genero {
     position: fixed;
