@@ -16,12 +16,131 @@
 
 
 -- Volcando estructura de base de datos para skiniverse
-DROP DATABASE IF EXISTS `skiniverse`;
 CREATE DATABASE IF NOT EXISTS `skiniverse` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 USE `skiniverse`;
 
+-- Volcando estructura para tabla skiniverse.consejos
+CREATE TABLE IF NOT EXISTS `consejos` (
+  `IdConsejo` int NOT NULL AUTO_INCREMENT,
+  `Titulo` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `Contenido` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `ImagenUrl` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `FechaPublicacion` datetime NOT NULL DEFAULT (now()),
+  PRIMARY KEY (`IdConsejo`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla skiniverse.consejos: ~0 rows (aproximadamente)
+DELETE FROM `consejos`;
+
+-- Volcando estructura para tabla skiniverse.detallepedido
+CREATE TABLE IF NOT EXISTS `detallepedido` (
+  `IdDetalle` int NOT NULL AUTO_INCREMENT,
+  `IdPedido` int NOT NULL,
+  `IdProducto` int NOT NULL,
+  `Cantidad` int NOT NULL,
+  `PrecioUnitario` decimal(10,2) NOT NULL,
+  PRIMARY KEY (`IdDetalle`),
+  KEY `FK__pedidos` (`IdPedido`),
+  KEY `FK__pedido_productos` (`IdProducto`),
+  CONSTRAINT `FK__pedido_productos` FOREIGN KEY (`IdProducto`) REFERENCES `productos` (`IdProducto`) ON DELETE CASCADE,
+  CONSTRAINT `FK__pedidos` FOREIGN KEY (`IdPedido`) REFERENCES `pedidos` (`IdPedido`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla skiniverse.detallepedido: ~0 rows (aproximadamente)
+DELETE FROM `detallepedido`;
+
+-- Volcando estructura para tabla skiniverse.favoritos
+CREATE TABLE IF NOT EXISTS `favoritos` (
+  `IdFavorito` int NOT NULL AUTO_INCREMENT,
+  `IdUsuario` int NOT NULL,
+  `IdProducto` int NOT NULL,
+  `FechaAgregado` datetime NOT NULL DEFAULT (now()),
+  PRIMARY KEY (`IdFavorito`),
+  KEY `FK1_favorito_usuario` (`IdUsuario`),
+  KEY `FK2_favorito_producto` (`IdProducto`),
+  CONSTRAINT `FK1_favorito_usuario` FOREIGN KEY (`IdUsuario`) REFERENCES `usuarios` (`idUsuario`),
+  CONSTRAINT `FK2_favorito_producto` FOREIGN KEY (`IdProducto`) REFERENCES `productos` (`IdProducto`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla skiniverse.favoritos: ~0 rows (aproximadamente)
+DELETE FROM `favoritos`;
+
+-- Volcando estructura para tabla skiniverse.mensajecontacto
+CREATE TABLE IF NOT EXISTS `mensajecontacto` (
+  `IdMensaje` int NOT NULL AUTO_INCREMENT,
+  `Nombre` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Correo` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Asunto` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Mensaje` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+  `FechaEnvio` datetime DEFAULT NULL,
+  PRIMARY KEY (`IdMensaje`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla skiniverse.mensajecontacto: ~0 rows (aproximadamente)
+DELETE FROM `mensajecontacto`;
+
+-- Volcando estructura para tabla skiniverse.pedidos
+CREATE TABLE IF NOT EXISTS `pedidos` (
+  `IdPedido` int NOT NULL AUTO_INCREMENT,
+  `IdUsuario` int NOT NULL,
+  `Total` decimal(10,2) NOT NULL,
+  `Estado` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'Pendiente',
+  `FechaPedido` datetime NOT NULL DEFAULT (now()),
+  PRIMARY KEY (`IdPedido`),
+  KEY `IdUsuario` (`IdUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla skiniverse.pedidos: ~0 rows (aproximadamente)
+DELETE FROM `pedidos`;
+
+-- Volcando estructura para tabla skiniverse.productos
+CREATE TABLE IF NOT EXISTS `productos` (
+  `IdProducto` int NOT NULL AUTO_INCREMENT,
+  `NombreProducto` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Categoria` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `TipoPielRecomendada` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `Ingredientes Activos` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `PrecioRegular` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `StockActual` int DEFAULT NULL,
+  `ImagenUrl` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  PRIMARY KEY (`IdProducto`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla skiniverse.productos: ~0 rows (aproximadamente)
+DELETE FROM `productos`;
+
+-- Volcando estructura para tabla skiniverse.reseñas
+CREATE TABLE IF NOT EXISTS `reseñas` (
+  `IdReseña` int NOT NULL AUTO_INCREMENT,
+  `IdProducto` int NOT NULL,
+  `Usuario` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `Calificacion` int NOT NULL,
+  `Comentario` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `FechaCreacion` datetime NOT NULL DEFAULT (now()),
+  PRIMARY KEY (`IdReseña`),
+  KEY `FK__productos` (`IdProducto`),
+  CONSTRAINT `FK__productos` FOREIGN KEY (`IdProducto`) REFERENCES `productos` (`IdProducto`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla skiniverse.reseñas: ~0 rows (aproximadamente)
+DELETE FROM `reseñas`;
+
+-- Volcando estructura para tabla skiniverse.resultadostest
+CREATE TABLE IF NOT EXISTS `resultadostest` (
+  `IdTest` int NOT NULL AUTO_INCREMENT,
+  `IdUsuario` int DEFAULT NULL,
+  `TipoPiel` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `Recomendaciones` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `FechaTest` datetime NOT NULL DEFAULT (now()),
+  PRIMARY KEY (`IdTest`),
+  KEY `FK1_test_usuario` (`IdUsuario`),
+  CONSTRAINT `FK1_test_usuario` FOREIGN KEY (`IdUsuario`) REFERENCES `usuarios` (`idUsuario`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Volcando datos para la tabla skiniverse.resultadostest: ~0 rows (aproximadamente)
+DELETE FROM `resultadostest`;
+
 -- Volcando estructura para tabla skiniverse.usuarios
-DROP TABLE IF EXISTS `usuarios`;
 CREATE TABLE IF NOT EXISTS `usuarios` (
   `idUsuario` int NOT NULL AUTO_INCREMENT,
   `Nombre` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
