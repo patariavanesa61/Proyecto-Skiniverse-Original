@@ -7,6 +7,7 @@
     <title>Panel General de Productos - Skiniverse</title>
     <link rel="stylesheet" href="../assets/CSS/EstiloAdmin.css">
 </head>
+
 <body>
 
     <header class="navbar">
@@ -23,134 +24,106 @@
     <main class="main-container">
         <div class="admin-header">
             <h1>Panel General de Productos</h1>
+
             <div class="admin-actions">
-                <button type="button" class="btn-action" onclick="verPedidos()">📦 Pedidos</button>
-                <button type="button" class="btn-action" onclick="verUsuarios()">👥 Usuarios</button>
-                <button type="button" class="btn-action btn-primary-custom" onclick="location.href='FormularioProducto.html'">+ Agregar Nuevo Producto ▼</button>
+                <div class="genero-filter-group">
+                    <label for="filtroGenero">Sección:</label>
+                    <select id="filtroGenero" class="select-genero" onchange="cambiarGenero(this.value)">
+                        <option value="todos">Todos (Hombre y Mujer)</option>
+                        <option value="hombre">👨 Hombre</option>
+                        <option value="mujer">👩 Mujer</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn-action btn-primary-custom" onclick="abrirModalCrear()">
+                    + Agregar Producto
+                </button>
             </div>
         </div>
 
         <div class="filter-tabs">
-            <button type="button" class="tab active" onclick="filtrar('todos', this)">📌 Todos</button>
-            <button type="button" class="tab" onclick="filtrar('propios', this)">🧴 Productos por  Categoria </button>
+            <button type="button" class="tab active" onclick="mostrarTodos()">📌 Todos</button>
         </div>
 
-            <!-- TABLA DE PEDIDOS -->
-            <div class="table-responsive">
-                <table class="table table-hover align-middle" id="tablaPedidos">
-                    <thead class="table-light">
-                        <tr>
-                            <th>IdPedido</th>
-                            <th>Cliente (IdUsuario)</th>
-                            <th>Fecha Pedido</th>
-                            <th>Total</th>
-                            <th>Estado</th>
-                            <th class="text-center">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cuerpoTablaPedidos">
-                        <tr>
-                            <td class="fw-bold">#101</td>
-                            <td>María López</td>
-                            <td>2026-11-15</td>
-                            <td>$89.900</td>
-                            <td><span class="badge bg-success">Completado</span></td>
-                            <td class="text-center">
-                                <button class="btn btn-outline-primary btn-sm" title="Ver detalle"><i class="bi bi-eye"></i></button>
-                                <button class="btn btn-outline-warning btn-sm" title="Editar estado"><i class="bi bi-pencil"></i></button>
-                                <button class="btn btn-outline-danger btn-sm" title="Eliminar"><i class="bi bi-trash"></i></button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">#102</td>
-                            <td>Valentina Torres</td>
-                            <td>2026-11-16</td>
-                            <td>$129.900</td>
-                            <td><span class="badge bg-warning text-dark">Pendiente</span></td>
-                            <td class="text-center">
-                                <button class="btn btn-outline-primary btn-sm" title="Ver detalle"><i class="bi bi-eye"></i></button>
-                                <button class="btn btn-outline-warning btn-sm" title="Editar estado"><i class="bi bi-pencil"></i></button>
-                                <button class="btn btn-outline-danger btn-sm" title="Eliminar"><i class="bi bi-trash"></i></button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <!-- TABLA DE PRODUCTOS -->
+        <div class="table-container">
+            <table class="product-table" id="tablaProductos">
+                <thead>
+                    <tr>
+                        <th>Imagen</th>
+                        <th>Producto</th>
+                        <th>Género</th>
+                        <th>Categoría</th>
+                        <th>Tipo de Piel</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyProductos"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- MODAL CREAR / EDITAR PRODUCTO -->
+    <div id="modalFormulario" class="modal-overlay">
+        <div class="modal-card">
+            <h2 id="modalTitulo">Agregar Nuevo Producto</h2>
+            <form id="formProducto">
+                <input type="hidden" id="productoId">
+
+                <div class="form-group">
+                    <label for="nombre">Nombre del producto</label>
+                    <input type="text" id="nombre" required placeholder="Ej. Gel limpiador facial">
+                </div>
+
+                <div class="form-group">
+                    <label for="genero">Dirigido a</label>
+                    <select id="genero" required>
+                        <option value="hombre">Hombre</option>
+                        <option value="mujer">Mujer</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoria">Categoría</label>
+                    <input type="text" id="categoria" required placeholder="Ej. Limpiadores, Hidratantes...">
+                </div>
+
+                <div class="form-group">
+                    <label for="tipoPiel">Tipo de piel</label>
+                    <input type="text" id="tipoPiel" required placeholder="Ej. Grasa, Seca, Todo tipo de piel">
+                </div>
+
+                <div class="form-group">
+                    <label for="precio">Precio</label>
+                    <input type="number" id="precio" step="100" min="0" required placeholder="35000">
+                </div>
+
+                <div class="form-group">
+                    <label for="stock">Stock (unidades)</label>
+                    <input type="number" id="stock" min="0" required placeholder="20">
+                </div>
+
+                <div class="form-group">
+                    <label for="imagenArchivo">Imagen del producto (archivo o URL)</label>
+                    <input type="file" id="imagenArchivo" accept="image/*" onchange="previsualizarArchivo(this)">
+                    <input type="text" id="imagenUrl" placeholder="O pega una ruta/URL (ej. ../assets/img/crema.png)" oninput="previsualizarUrl(this.value)">
+                    <div class="preview-box">
+                        <img id="previewImagen" src="" alt="Vista previa" style="display:none;">
+                        <span id="previewTexto">Sin imagen seleccionada</span>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancelar" onclick="cerrarModal('modalFormulario')">Cancelar</button>
+                    <button type="submit" class="btn-action btn-primary-custom">Guardar</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <script>
-        let filtroActual = 'todos';
-
-        document.addEventListener("DOMContentLoaded", () => {
-            // Inicializar datos por defecto si está vacío el localStorage
-            if (!localStorage.getItem('skiniverse_productos')) {
-                const productosIniciales = [
-                    { id: 1, imagen: 'https://via.placeholder.com/35', nombre: 'Limpiadores de espuma', categoria: 'Limpiadores', tipoPiel: 'Todo tipo de piel', precio: 36.95, stock: 51, tipo: 'propios' },
-                    { id: 2, imagen: 'https://via.placeholder.com/35', nombre: 'Sérum de Ácido Hialurónico', categoria: 'Tratamientos', tipoPiel: 'Seca / Mixta', precio: 45.00, stock: 12, tipo: 'externos' }
-                ];
-                localStorage.setItem('skiniverse_productos', JSON.stringify(productosIniciales));
-            }
-            renderizarTabla();
-        });
-
-        function renderizarTabla() {
-            const tbody = document.getElementById('tbodyProductos');
-            tbody.innerHTML = '';
-
-            let productos = JSON.parse(localStorage.getItem('skiniverse_productos')) || [];
-            const filtrados = productos.filter(p => filtroActual === 'todos' || p.tipo === filtroActual);
-
-            if (filtrados.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">No hay productos en esta categoría.</td></tr>`;
-                return;
-            }
-
-            filtrados.forEach(p => {
-                tbody.innerHTML += `
-                    <tr>
-                        <td><img src="${p.imagen}" width="35" style="border-radius:4px; object-fit:cover;" alt="Img"></td>
-                        <td><strong>${p.nombre}</strong></td>
-                        <td>${p.categoria}</td>
-                        <td>${p.tipoPiel}</td>
-                        <td>$${Number(p.precio).toFixed(2)}</td>
-                        <td><span style="background:#10b981; color:white; padding:3px 8px; border-radius:10px; font-size:12px;">${p.stock} unidades</span></td>
-                        <td>
-                            <button type="button" onclick="location.href='FormularioProducto.html?id=${p.id}'" style="padding:4px 8px; background:#f1f5f9; border:1px solid #cbd5e1; cursor:pointer; border-radius:4px;">✏️ Editar</button>
-                            <button type="button" onclick="location.href='DetalleProducto.html?id=${p.id}'" style="padding:4px 8px; background:#e0f2fe; border:1px solid #bae6fd; cursor:pointer; border-radius:4px;">👁️ Ver</button>
-                            <button type="button" onclick="borrar(${p.id})" style="padding:4px 8px; background:#fee2e2; border:1px solid #fecaca; cursor:pointer; border-radius:4px;">🗑️ Borrar</button>
-                        </td>
-                    </tr>
-                `;
-            });
-        }
-
-        function filtrar(tipo, elemento) {
-            filtroActual = tipo;
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            elemento.classList.add('active');
-            renderizarTabla();
-        }
-
-        function borrar(id) {
-            if (confirm('¿Deseas eliminar este producto?')) {
-                let productos = JSON.parse(localStorage.getItem('skiniverse_productos')) || [];
-                productos = productos.filter(x => x.id !== id);
-                localStorage.setItem('skiniverse_productos', JSON.stringify(productos));
-                renderizarTabla();
-            }
-        }
-
-        function irInicio() { window.location.href = "PaginaPrincipal.html"; }
-        function irCatalogo() { alert("Redirigiendo a Catálogo..."); }
-        function irPrivacidad() { alert("Mostrando Políticas de Privacidad."); }
-        function verPedidos() { window.location.href = "AdminPedidos.html"; }
-        function verUsuarios() { window.location.href = "AdminUsuarios.html"; }
-        function cerrarSesion() {
-            if (confirm("¿Cerrar sesión?")) {
-                window.location.href = "Login.html";
-            }
-        }
-    </script>
+    <script src="../Controlador/AdminProductos.js"></script>
 </body>
+
 </html>

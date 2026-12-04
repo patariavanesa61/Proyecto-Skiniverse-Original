@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es">cccc
 
 <head>
     <meta charset="UTF-8">
@@ -18,17 +18,16 @@
             <ul>
                 <li><a href="PaginaPrincipal.html" class="active">Inicio</a></li>
                 <li><a href="#Productos">Catálogo</a></li>
-                <li><a href="#Rutinas">Rutinas</a></li>
                 <li><a href="Privacidad.html">Privacidad</a></li>
                 <li><a href="Registro.html" class="btn-register">Registrarse</a></li>
                 <li><a href="Login.html" class="btn-login">Iniciar Sesión</a></li>
-               <li>
-                    <select id="opciones" name="opciones" class="nav-select" aria-label="Elige una opción" onchange="if(this.value === 'Escaneo Facial') window.location.href = 'EscaneoFacial.html';">
+                <li>
+                    <select id="opciones" name="opciones" class="nav-select" aria-label="Elige una opción"
+                        onchange="if(this.value) window.location.href = this.value;">
                         <option value="" selected disabled>Elige una opción</option>
-                        <option value="hombre">Hombre</option>
-                        <option value="mujer">Mujer</option>
-                        <option value="rutinas">Rutinas</option>
-                        <option value="Escaneo Facial">Escaneo Facial</option>
+                        <option value="Hombre.html">Hombre</option>
+                        <option value="Mujer.html">Mujer</option>
+                        <option value="EscaneoFacial.html">Escaneo Facial</option>
                     </select>
                 </li>
             </ul>
@@ -206,7 +205,6 @@
             <button type="submit" class="btn">Suscribirme</button>
         </form>
     </section>
-    
 
     <footer>
         <p>&copy; 2026 Skiniverse. Todos los derechos reservados.</p>

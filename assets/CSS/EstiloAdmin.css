@@ -12,7 +12,7 @@ body {
 
 /* --- Barra de Navegación --- */
 .navbar {
-    background-color: #e9d5ff; /* Morado pastel claro */
+    background-color: #e9d5ff;
     color: #4c1d95;
     display: flex;
     justify-content: space-between;
@@ -24,7 +24,7 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #ccfbf1; /* Verde menta pastel */
+    background: #ccfbf1;
     color: #0f766e;
     padding: 6px 15px;
     border-radius: 20px;
@@ -51,16 +51,8 @@ body {
     opacity: 0.7;
 }
 
-.cart-icon {
-    background: #dbeafe; /* Azul pastel suave */
-    color: #1e40af;
-    padding: 6px 10px;
-    border-radius: 50px;
-    font-size: 0.85rem;
-}
-
 .btn-logout {
-    background-color: #fecdd3; /* Rosa pastel suave */
+    background-color: #fecdd3;
     color: #9f1239;
     border: none;
     padding: 7px 15px;
@@ -87,21 +79,61 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
     margin-bottom: 25px;
 }
 
 .admin-header h1 {
     font-size: 1.8rem;
-    color: #071264; /* Texto en azul oscuro tenue */
+    color: #071264;
 }
 
 .admin-actions {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* --- Selector Desplegable de Género --- */
+.genero-filter-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #f3e8ff;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #d8b4fe;
+}
+
+.genero-filter-group label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #4c1d95;
+}
+
+.select-genero {
+    background-color: #ffffff;
+    color: #1e293b;
+    border: 1px solid #c4b5fd;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.select-genero:hover,
+.select-genero:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
 }
 
 .btn-action {
-    background-color: #84d0fc; /* Lila/morado pastel para botones secundarios */
+    background-color: #84d0fc;
     border: none;
     color: #ffffff;
     padding: 8px 16px;
@@ -120,7 +152,7 @@ body {
 }
 
 .btn-primary-custom {
-    background-color: #0284c7; /* Azul cian pastel vibrante */
+    background-color: #0284c7;
     border: none;
     color: #ffffff;
 }
@@ -152,17 +184,17 @@ body {
 
 .tab.active {
     color: #0369a1;
-    background-color: #e0f2fe; /* Azul muy suave activo */
+    background-color: #e0f2fe;
     border-bottom: 2px solid #38bdf8;
     font-weight: 600;
 }
 
-/* --- Tabla de Productos / Pedidos --- */
+/* --- Tabla de Productos --- */
 .table-container {
     background: #ffffff;
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-    overflow: hidden;
+    overflow-x: auto;
     border: 1px solid #f1f5f9;
 }
 
@@ -173,11 +205,12 @@ body {
 }
 
 .product-table th {
-    background-color: #bae6fd; /* Azul pastel suave para el header de la tabla */
+    background-color: #bae6fd;
     color: #0f172a;
     padding: 14px 16px;
     font-size: 0.9rem;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .product-table td {
@@ -189,44 +222,73 @@ body {
 }
 
 .product-img {
-    width: 35px;
-    height: 35px;
+    width: 44px;
+    height: 44px;
     object-fit: cover;
     border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    display: block;
+}
+
+.badge-genero {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-hombre {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-mujer {
+    background-color: #fce7f3;
+    color: #9d174d;
 }
 
 .stock-badge {
-    background-color: #fef08a; /* Amarillo pastel suave */
+    display: inline-block;
+    background-color: #fef08a;
     color: #713f12;
     padding: 4px 12px;
     border-radius: 20px;
     font-size: 0.8rem;
     font-weight: 600;
+    white-space: nowrap;
+}
+
+.acciones-grupo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
 }
 
 /* --- Botones de la Tabla (Acciones) --- */
 .btn-edit,
 .btn-view,
-.btn-ver-detalle,
 .btn-delete {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 6px 12px;
+    gap: 4px;
+    padding: 6px 10px;
     border-radius: 8px;
     cursor: pointer;
     font-size: 0.82rem;
     font-weight: 600;
     line-height: 1;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-edit {
-    background-color: #fef3c7; /* Amarillo muy suave */
+    background-color: #fef3c7;
     border: 1px solid #fde68a;
     color: #92400e;
-    margin-right: 4px;
 }
 
 .btn-edit:hover {
@@ -234,23 +296,20 @@ body {
     color: #78350f;
 }
 
-.btn-view,
-.btn-ver-detalle {
-    background-color: #e0f2fe; /* Azul pastel suave */
+.btn-view {
+    background-color: #e0f2fe;
     border: 1px solid #bae6fd;
     color: #0369a1;
-    margin-right: 4px;
 }
 
-.btn-view:hover,
-.btn-ver-detalle:hover {
+.btn-view:hover {
     background-color: #0284c7;
     border-color: #0284c7;
     color: #ffffff;
 }
 
 .btn-delete {
-    background-color: #ffe4e6; /* Rojo/Rosa pastel */
+    background-color: #ffe4e6;
     border: 1px solid #fecdd3;
     color: #9f1239;
 }
@@ -261,61 +320,68 @@ body {
     color: #ffffff;
 }
 
-/* --- Tarjetas de Estadísticas --- */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 22px;
+/* --- Modal Crear / Editar --- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 16px;
 }
 
-.stat-card {
+.modal-card {
     background: #ffffff;
-    border: 1px solid #ece7f6;
-    border-radius: 16px;
-    padding: 16px 18px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    border: 1px solid #e2e8f0;
+}
+
+.modal-card h2 {
+    margin-bottom: 16px;
+    font-size: 1.25rem;
+    color: #071264;
+}
+
+.form-group {
+    margin-bottom: 12px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    min-height: 105px;
-    box-shadow: 0 3px 10px rgba(38, 23, 66, 0.04);
+    gap: 5px;
 }
 
-.stat-main {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
 }
 
-.stat-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    font-weight: 700;
-    flex-shrink: 0;
+.form-group input,
+.form-group select {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.9rem;
 }
 
-.stat-texto h3 {
-    font-size: 22px;
-    color: #261742;
-    margin: 0;
-    line-height: 1.15;
-}
-
-.stat-texto span {
-    font-size: 12px;
-    color: #777;
-}
-
-.stat-trend {
-    font-size: 11px;
-    font-weight: 700;
-    align-self: flex-end;
+.preview-box {
     margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: #64748b;
 }
 
 .card-total { background: linear-gradient(135deg, #F3EEFF 65%, #e9bfec 100%); }
@@ -338,10 +404,26 @@ body {
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+.preview-box img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
 }
 
-@media (max-width: 600px) {
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
+.btn-cancelar {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
 }
