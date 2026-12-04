@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'skiniverse_productos_v2';
+const STORAGE_KEY = 'skiniverse_productos';
 const RUTA_MODELO_PRODUCTO = '../Modelo/ProductoModelo.php';
 
 const IMAGEN_POR_DEFECTO =
@@ -10,63 +10,69 @@ const IMAGEN_POR_DEFECTO =
 
 const productosPorDefecto = [
     {
-        id: 1,
+        id: 101,
         imagen: IMAGEN_POR_DEFECTO,
         nombre: 'Gel Limpiador Control Grasa',
         genero: 'hombre',
         categoria: 'Limpiadores',
         tipoPiel: 'Grasa / Mixta',
-        precio: 34000,
+        activos: 'Ácido salicílico y carbón',
+        precio: 34.00,
         stock: 25
     },
     {
-        id: 2,
+        id: 102,
         imagen: IMAGEN_POR_DEFECTO,
         nombre: 'Bálsamo Calmante Post-Afeitado',
         genero: 'hombre',
         categoria: 'Post-Afeitado',
         tipoPiel: 'Todo tipo de piel',
-        precio: 39000,
+        activos: 'Aloe vera y pantenol',
+        precio: 39.00,
         stock: 18
     },
     {
-        id: 3,
+        id: 103,
         imagen: IMAGEN_POR_DEFECTO,
         nombre: 'Crema Hidratante Toque Mate',
         genero: 'hombre',
         categoria: 'Hidratantes',
         tipoPiel: 'Normal / Grasa',
-        precio: 42000,
+        activos: 'Niacinamida y ácido hialurónico',
+        precio: 42.00,
         stock: 20
     },
     {
-        id: 4,
+        id: 104,
         imagen: IMAGEN_POR_DEFECTO,
         nombre: 'Protector Solar Fluido Invisible SPF 50+',
         genero: 'hombre',
         categoria: 'Protección Solar',
         tipoPiel: 'Todo tipo de piel',
-        precio: 48000,
+        activos: 'Filtros UVA/UVB y vitamina E',
+        precio: 48.00,
         stock: 30
     },
     {
-        id: 5,
+        id: 201,
         imagen: IMAGEN_POR_DEFECTO,
         nombre: 'Espuma Limpiadora Hidratante',
         genero: 'mujer',
         categoria: 'Limpiadores',
         tipoPiel: 'Todo tipo de piel',
-        precio: 36950,
+        activos: 'Ceramidas y glicerina',
+        precio: 36.95,
         stock: 51
     },
     {
-        id: 6,
+        id: 202,
         imagen: IMAGEN_POR_DEFECTO,
         nombre: 'Sérum de Ácido Hialurónico',
         genero: 'mujer',
         categoria: 'Tratamientos',
         tipoPiel: 'Seca / Mixta',
-        precio: 45000,
+        activos: 'Ácido hialurónico y B5',
+        precio: 45.00,
         stock: 15
     }
 ];
@@ -86,13 +92,28 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function cargarProductos() {
-    const guardados = localStorage.getItem(STORAGE_KEY);
-    if (!guardados) {
+    let guardados = [];
+    try {
+        guardados = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+        guardados = [];
+    }
+
+    if (!Array.isArray(guardados) || guardados.length === 0) {
         productos = [...productosPorDefecto];
         guardarEnStorage();
-    } else {
-        productos = JSON.parse(guardados);
+        return;
     }
+
+    const mapa = new Map(guardados.map(p => [Number(p.id), p]));
+    productosPorDefecto.forEach(def => {
+        if (!mapa.has(Number(def.id))) {
+            mapa.set(Number(def.id), def);
+        }
+    });
+
+    productos = Array.from(mapa.values());
+    guardarEnStorage();
 }
 
 function guardarEnStorage() {
@@ -141,7 +162,7 @@ function renderizarTabla() {
 
     const productosFiltrados = productos.filter(p => {
         if (generoActual === 'todos') return true;
-        return p.genero === generoActual;
+        return (p.genero || '').toLowerCase() === generoActual;
     });
 
     if (productosFiltrados.length === 0) {
@@ -155,7 +176,7 @@ function renderizarTabla() {
     }
 
     productosFiltrados.forEach(p => {
-        const esHombre = p.genero === 'hombre';
+        const esHombre = (p.genero || '').toLowerCase() === 'hombre';
         const etiquetaGenero = esHombre
             ? `<span class="badge-genero badge-hombre">👨 Hombre</span>`
             : `<span class="badge-genero badge-mujer">👩 Mujer</span>`;
@@ -236,7 +257,7 @@ function abrirModalCrear() {
 }
 
 function abrirModalEditar(id) {
-    const p = productos.find(prod => prod.id === id);
+    const p = productos.find(prod => Number(prod.id) === Number(id));
     if (!p) return;
 
     const form = document.getElementById('formProducto');
@@ -245,7 +266,7 @@ function abrirModalEditar(id) {
     imagenTemporalDataUrl = '';
     document.getElementById('productoId').value = p.id;
     document.getElementById('nombre').value = p.nombre;
-    document.getElementById('genero').value = p.genero || 'mujer';
+    document.getElementById('genero').value = (p.genero || 'mujer').toLowerCase();
     document.getElementById('categoria').value = p.categoria;
     document.getElementById('tipoPiel').value = p.tipoPiel;
     document.getElementById('precio').value = p.precio;
@@ -262,7 +283,7 @@ function abrirModalEditar(id) {
 async function guardarProducto(e) {
     e.preventDefault();
     const id = document.getElementById('productoId').value;
-    const existente = id ? productos.find(p => p.id === parseInt(id)) : null;
+    const existente = id ? productos.find(p => Number(p.id) === Number(id)) : null;
 
     const urlEscrita = document.getElementById('imagenUrl').value.trim();
     let imagenFinal = IMAGEN_POR_DEFECTO;
@@ -276,18 +297,19 @@ async function guardarProducto(e) {
     }
 
     const productoActualizado = {
-        id: id ? parseInt(id) : Date.now(),
+        id: id ? Number(id) : Date.now(),
         imagen: imagenFinal,
         nombre: document.getElementById('nombre').value.trim(),
-        genero: document.getElementById('genero').value,
+        genero: document.getElementById('genero').value.toLowerCase(),
         categoria: document.getElementById('categoria').value.trim(),
         tipoPiel: document.getElementById('tipoPiel').value.trim(),
+        activos: existente && existente.activos ? existente.activos : 'Fórmula dermatológica Skiniverse',
         precio: parseFloat(document.getElementById('precio').value),
         stock: parseInt(document.getElementById('stock').value)
     };
 
     if (id) {
-        const index = productos.findIndex(p => p.id === parseInt(id));
+        const index = productos.findIndex(p => Number(p.id) === Number(id));
         if (index !== -1) productos[index] = productoActualizado;
         await sincronizarConModelo('actualizar', productoActualizado);
     } else {
@@ -302,7 +324,7 @@ async function guardarProducto(e) {
 
 async function eliminarProducto(id) {
     if (confirm('¿Estás seguro de eliminar este producto del inventario?')) {
-        productos = productos.filter(p => p.id !== id);
+        productos = productos.filter(p => Number(p.id) !== Number(id));
         await sincronizarConModelo('eliminar', { id });
         guardarEnStorage();
         renderizarTabla();

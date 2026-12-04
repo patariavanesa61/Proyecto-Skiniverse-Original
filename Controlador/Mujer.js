@@ -3,12 +3,12 @@ class ProductoSkiniverse {
         this.id = Number(id);
         this.nombre = nombre;
         this.categoria = categoria;
-        this.genero = genero || 'mujer';
-        this.tipoPiel = tipoPiel;
-        this.activos = activos;
-        this.precio = Number(precio);
-        this.stock = Number(stock);
-        this.imagen = imagen;
+        this.genero = (genero || 'mujer').toLowerCase();
+        this.tipoPiel = tipoPiel || 'Todo tipo de piel';
+        this.activos = activos || 'Fórmula dermatológica Skiniverse';
+        this.precio = Number(precio) || 0;
+        this.stock = Number(stock) || 0;
+        this.imagen = imagen || '';
     }
 
     toJSON() {
@@ -51,6 +51,12 @@ class CatalogoMujerController {
     constructor(productosIniciales) {
         this.productosIniciales = productosIniciales.map(item => new ProductoSkiniverse(item));
         this.filtroActual = 'todos';
+        this.imagenRespaldo =
+            "data:image/svg+xml;utf8," +
+            encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220" viewBox="0 0 300 220">
+                <rect width="300" height="220" fill="#fce7f3"/>
+                <path d="M150 48 C150 48, 108 102, 108 132 C108 155 126.8 174 150 174 C173.2 174 192 155 192 132 C192 102, 150 48, 150 48 Z" fill="#f472b6"/>
+            </svg>`);
     }
 
     inicializar() {
@@ -84,9 +90,9 @@ class CatalogoMujerController {
 
     obtenerProductosMujer() {
         const todos = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.PRODUCTOS);
-        const filtrados = todos.filter(p => p.genero && p.genero.toLowerCase() === 'mujer');
-        const listaFinal = filtrados.length > 0 ? filtrados : this.productosIniciales.map(p => p.toJSON());
-        return listaFinal.map(item => new ProductoSkiniverse(item));
+        return todos
+            .filter(p => (p.genero || '').toLowerCase() === 'mujer')
+            .map(item => new ProductoSkiniverse(item));
     }
 
     poblarSelectorCategorias() {
@@ -146,11 +152,9 @@ class CatalogoMujerController {
             return;
         }
 
-        const imagenRespaldo = 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80';
-
         grid.innerHTML = visibles.map(prod => {
             const esFavorito = favoritos.some(fav => Number(fav.id) === prod.id);
-            const srcImagen = prod.imagen || imagenRespaldo;
+            const srcImagen = prod.imagen && prod.imagen.trim() !== '' ? prod.imagen : this.imagenRespaldo;
 
             return `
                 <article class="product-card" data-id="${prod.id}" data-categoria="${prod.categoria}">
@@ -160,7 +164,8 @@ class CatalogoMujerController {
                                 title="Guardar en favoritos">
                             ${esFavorito ? '❤️' : '🤍'}
                         </button>
-                        <img src="${srcImagen}" alt="${prod.nombre}" loading="lazy">
+                        <img src="${srcImagen}" alt="${prod.nombre}" loading="lazy"
+                             onerror="this.onerror=null; this.src='${this.imagenRespaldo}';">
                     </div>
                     <div class="product-body">
                         <span class="product-category">${prod.categoria}</span>
@@ -219,30 +224,34 @@ class CatalogoMujerController {
         const cartCount = document.getElementById('cartCount');
         const favCount = document.getElementById('favCount');
 
-        if (cartCount) cartCount.textContent = carrito.length;
-        if (favCount) favCount.textContent = favoritos.length;
+        if (cartCount) cartCount.innerText = carrito.length;
+        if (favCount) favCount.innerText = favoritos.length;
     }
 
     abrirFavoritos() {
         const lista = document.getElementById('listaFavoritos');
+        if (!lista) return;
+        lista.innerHTML = '';
+
         const favoritos = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS);
-
         if (favoritos.length === 0) {
-            lista.innerHTML = `<p class="modal-vacio">No tienes productos en favoritos.</p>`;
+            lista.innerHTML = `<p style="text-align: center; padding: 15px;">No tienes productos en favoritos.</p>`;
         } else {
-            lista.innerHTML = favoritos.map((item, index) => `
-                <div class="modal-item">
-                    <div>
-                        <strong>${item.nombre}</strong>
-                        <span>$${Number(item.precio).toFixed(2)}</span>
+            favoritos.forEach((item, index) => {
+                lista.innerHTML += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
+                        <div>
+                            <strong style="display: block; font-size: 0.95rem;">${item.nombre}</strong>
+                            <span style="font-size: 0.85rem;">$${Number(item.precio).toFixed(2)}</span>
+                        </div>
+                        <button type="button" onclick="controladorMujer.eliminarDeFavoritos(${index})"
+                                style="background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
+                            🗑️ Quitar
+                        </button>
                     </div>
-                    <button type="button" class="btn-quitar" onclick="controladorMujer.eliminarDeFavoritos(${index})">
-                        🗑️ Quitar
-                    </button>
-                </div>
-            `).join('');
+                `;
+            });
         }
-
         document.getElementById('modalFavoritos').style.display = 'flex';
     }
 
@@ -257,29 +266,34 @@ class CatalogoMujerController {
 
     abrirCarrito() {
         const lista = document.getElementById('listaCarrito');
+        if (!lista) return;
+        lista.innerHTML = '';
+
         const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
         let total = 0;
 
         if (carrito.length === 0) {
-            lista.innerHTML = `<p class="modal-vacio">Tu carrito está vacío.</p>`;
+            lista.innerHTML = `<p style="text-align: center; padding: 15px;">Tu carrito está vacío.</p>`;
         } else {
-            lista.innerHTML = carrito.map((item, index) => {
+            carrito.forEach((item, index) => {
                 total += Number(item.precio);
-                return `
-                    <div class="modal-item">
+                lista.innerHTML += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
                         <div>
-                            <strong>${item.nombre}</strong>
-                            <span>$${Number(item.precio).toFixed(2)}</span>
+                            <strong style="display: block; font-size: 0.95rem;">${item.nombre}</strong>
+                            <span style="font-size: 0.85rem;">$${Number(item.precio).toFixed(2)}</span>
                         </div>
-                        <button type="button" class="btn-quitar" onclick="controladorMujer.eliminarDelCarrito(${index})">
+                        <button type="button" onclick="controladorMujer.eliminarDelCarrito(${index})"
+                                style="background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
                             🗑️ Eliminar
                         </button>
                     </div>
                 `;
-            }).join('');
+            });
         }
 
-        document.getElementById('cartTotal').textContent = total.toFixed(2);
+        const totalEl = document.getElementById('cartTotal');
+        if (totalEl) totalEl.innerText = total.toFixed(2);
         document.getElementById('modalCarrito').style.display = 'flex';
     }
 
@@ -301,13 +315,12 @@ class CatalogoMujerController {
         document.getElementById('modalCheckout').style.display = 'flex';
     }
 
-    procesarPago(event) {
-        event.preventDefault();
+    procesarPago(e) {
+        e.preventDefault();
         alert('¡Pago procesado con éxito! Gracias por tu compra en Skiniverse.');
         localStorage.removeItem(AlmacenamientoSkiniverse.CLAVES.CARRITO);
         this.actualizarContadores();
         this.cerrarModal('modalCheckout');
-        event.target.reset();
     }
 
     cerrarModal(id) {
@@ -326,55 +339,32 @@ class CatalogoMujerController {
     }
 }
 
-const catalogoMujerDatos = [
+const productosMujerIniciales = [
     {
         id: 201,
-        nombre: 'Sérum Iluminador Vitamina C & Ferúlico',
-        categoria: 'Sérums',
+        nombre: 'Espuma Limpiadora Hidratante',
+        categoria: 'Limpiadores',
         genero: 'mujer',
-        tipoPiel: 'Todo tipo de piel / Apagada',
-        activos: 'Vitamina C 15%, ácido ferúlico y flor de cerezo',
-        precio: 46.00,
-        stock: 22,
-        imagen: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'
+        tipoPiel: 'Todo tipo de piel',
+        activos: 'Ceramidas y glicerina',
+        precio: 36.95,
+        stock: 51,
+        imagen: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=600&q=80'
     },
     {
         id: 202,
-        nombre: 'Gel Limpiador Suave de Camomila',
-        categoria: 'Limpiadores',
+        nombre: 'Sérum de Ácido Hialurónico',
+        categoria: 'Tratamientos',
         genero: 'mujer',
-        tipoPiel: 'Sensible / Seca',
-        activos: 'Manzanilla, avena coloidal y glicerina',
-        precio: 33.00,
-        stock: 30,
-        imagen: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-        id: 203,
-        nombre: 'Crema Hidratante Barrera Rosa Mosqueta',
-        categoria: 'Hidratantes',
-        genero: 'mujer',
-        tipoPiel: 'Normal / Seca',
-        activos: 'Rosa mosqueta, ceramidas y escualano',
-        precio: 44.00,
-        stock: 16,
-        imagen: 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-        id: 204,
-        nombre: 'Bruma Protectora Solar SPF 50+ Acabado Satinado',
-        categoria: 'Protección Solar',
-        genero: 'mujer',
-        tipoPiel: 'Todo tipo de piel',
-        activos: 'Filtros solares avanzados, agua termal y niacinamida',
-        precio: 49.00,
-        stock: 24,
-        imagen: 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=600&q=80'
+        tipoPiel: 'Seca / Mixta',
+        activos: 'Ácido hialurónico y B5',
+        precio: 45.00,
+        stock: 15,
+        imagen: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'
     }
 ];
 
-const controladorMujer = new CatalogoMujerController(catalogoMujerDatos);
-
+const controladorMujer = new CatalogoMujerController(productosMujerIniciales);
 document.addEventListener('DOMContentLoaded', () => {
     controladorMujer.inicializar();
 });

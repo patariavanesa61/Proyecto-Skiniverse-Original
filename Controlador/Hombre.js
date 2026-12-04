@@ -1,8 +1,16 @@
-let filtroHombreActual = 'todos';
+const STORAGE_KEY_HOMBRE = 'skiniverse_productos';
+
+const IMAGEN_RESPALDO_HOMBRE =
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220" viewBox="0 0 300 220">
+        <rect width="300" height="220" fill="#e0f2fe"/>
+        <path d="M150 48 C150 48, 108 102, 108 132 C108 155 126.8 174 150 174 C173.2 174 192 155 192 132 C192 102, 150 48, 150 48 Z" fill="#38bdf8"/>
+    </svg>`);
 
 const catalogoHombreDatos = [
     {
         id: 101,
+        imagen: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaEotLk_r_o-HjcdAspW__FNnuLxeCFoHoIe2fZ3jDXQ&s=10',
         nombre: 'Gel Limpiador Control Grasa',
         categoria: 'Limpiadores',
         genero: 'hombre',
@@ -13,6 +21,7 @@ const catalogoHombreDatos = [
     },
     {
         id: 102,
+        imagen: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyvUVCtcifWk-77I_rxIElanAonJE8RZk-qS7i12UWwQ&s',
         nombre: 'Bálsamo Calmante Post-Afeitado',
         categoria: 'Post-Afeitado',
         genero: 'hombre',
@@ -23,6 +32,7 @@ const catalogoHombreDatos = [
     },
     {
         id: 103,
+        imagen: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSj2K_d6EnJguC8lkFb-dVliAVkTt59rOC_mFeEaus9aw&s=10',
         nombre: 'Crema Hidratante Toque Mate',
         categoria: 'Hidratantes',
         genero: 'hombre',
@@ -33,6 +43,7 @@ const catalogoHombreDatos = [
     },
     {
         id: 104,
+        imagen: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlP5p6bEVPHhm3GSNkNXPaS89mosS67Suei0kt6whMXQ&s',
         nombre: 'Protector Solar Fluido Invisible SPF 50+',
         categoria: 'Protección Solar',
         genero: 'hombre',
@@ -43,34 +54,48 @@ const catalogoHombreDatos = [
     }
 ];
 
+let filtroHombreActual = 'todos';
+
 document.addEventListener('DOMContentLoaded', () => {
     sincronizarProductosHombre();
-    actualizarContadores();
-    sincronizarCorazonesFavoritos();
     poblarSelectorCategoriasHombre();
-    aplicarFiltroVisualHombre();
+    renderizarCatalogoHombre();
+    actualizarContadores();
 });
 
 function sincronizarProductosHombre() {
-    let productos = JSON.parse(localStorage.getItem('skiniverse_productos')) || [];
-    const idsExistentes = new Set(productos.map(p => p.id));
+    let productos = [];
+    try {
+        productos = JSON.parse(localStorage.getItem(STORAGE_KEY_HOMBRE)) || [];
+    } catch {
+        productos = [];
+    }
 
+    if (!Array.isArray(productos) || productos.length === 0) {
+        productos = [...catalogoHombreDatos];
+        localStorage.setItem(STORAGE_KEY_HOMBRE, JSON.stringify(productos));
+        return;
+    }
+
+    const mapa = new Map(productos.map(p => [Number(p.id), p]));
     catalogoHombreDatos.forEach(item => {
-        if (!idsExistentes.has(item.id)) {
-            productos.push(item);
+        if (!mapa.has(Number(item.id))) {
+            mapa.set(Number(item.id), item);
         }
     });
 
-    localStorage.setItem('skiniverse_productos', JSON.stringify(productos));
+    localStorage.setItem(STORAGE_KEY_HOMBRE, JSON.stringify(Array.from(mapa.values())));
 }
 
 function obtenerProductosHombre() {
-    const productos = JSON.parse(localStorage.getItem('skiniverse_productos')) || [];
-    const desdeStorage = productos.filter(
-        p => (p.genero && p.genero.toLowerCase() === 'hombre') ||
-             (p.categoria && p.categoria.toLowerCase().includes('afeitado'))
-    );
-    return desdeStorage.length > 0 ? desdeStorage : catalogoHombreDatos;
+    let productos = [];
+    try {
+        productos = JSON.parse(localStorage.getItem(STORAGE_KEY_HOMBRE)) || [];
+    } catch {
+        productos = [];
+    }
+
+    return productos.filter(p => (p.genero || '').toLowerCase() === 'hombre');
 }
 
 function poblarSelectorCategoriasHombre() {
@@ -79,7 +104,7 @@ function poblarSelectorCategoriasHombre() {
 
     const productosHombre = obtenerProductosHombre();
     const categoriasUnicas = [...new Set(
-        productosHombre.map(p => p.categoria ? p.categoria.trim() : 'General')
+        productosHombre.map(p => (p.categoria ? p.categoria.trim() : 'General'))
     )];
 
     let html = `<option value="" disabled selected>Filtrar por categoría</option>`;
@@ -93,63 +118,73 @@ function seleccionarTodosHombre() {
     filtroHombreActual = 'todos';
     document.getElementById('btnTodosHombre').classList.add('active');
     document.getElementById('selectCategoriaHombre').value = '';
-    aplicarFiltroVisualHombre();
+    renderizarCatalogoHombre();
 }
 
 function seleccionarCategoriaHombre() {
     const select = document.getElementById('selectCategoriaHombre');
+    if (!select || !select.value) return;
     filtroHombreActual = select.value;
     document.getElementById('btnTodosHombre').classList.remove('active');
-    aplicarFiltroVisualHombre();
+    renderizarCatalogoHombre();
 }
 
-function aplicarFiltroVisualHombre() {
-    const tarjetas = document.querySelectorAll('#gridHombre .product-card');
-    let visibles = 0;
-
-    tarjetas.forEach(tarjeta => {
-        const cat = tarjeta.getAttribute('data-categoria');
-        const coincide = filtroHombreActual === 'todos' || (cat && cat.trim() === filtroHombreActual);
-        tarjeta.style.display = coincide ? 'flex' : 'none';
-        if (coincide) visibles++;
-    });
-
-    let mensajeVacio = document.getElementById('mensajeVacioHombre');
+function renderizarCatalogoHombre() {
     const grid = document.getElementById('gridHombre');
+    if (!grid) return;
 
-    if (visibles === 0) {
-        if (!mensajeVacio && grid) {
-            mensajeVacio = document.createElement('p');
-            mensajeVacio.id = 'mensajeVacioHombre';
-            mensajeVacio.style.cssText = 'grid-column: 1 / -1; text-align: center; color: var(--texto-secundario); padding: 40px;';
-            mensajeVacio.innerText = 'No hay productos de hombre en esta categoría.';
-            grid.appendChild(mensajeVacio);
-        }
-    } else if (mensajeVacio) {
-        mensajeVacio.remove();
-    }
-}
-
-function sincronizarCorazonesFavoritos() {
+    const productosHombre = obtenerProductosHombre();
     const favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
-    const tarjetas = document.querySelectorAll('#gridHombre .product-card');
 
-    tarjetas.forEach(tarjeta => {
-        const id = tarjeta.getAttribute('data-id');
-        const btnFav = tarjeta.querySelector('.fav-btn');
-        if (btnFav && id) {
-            const esFav = favoritos.some(fav => fav.id == id);
-            btnFav.innerText = esFav ? '❤️' : '🤍';
-        }
+    const visibles = productosHombre.filter(p => {
+        if (filtroHombreActual === 'todos') return true;
+        return (p.categoria || '').trim() === filtroHombreActual;
     });
+
+    if (visibles.length === 0) {
+        grid.innerHTML = `
+            <p style="grid-column: 1 / -1; text-align: center; color: var(--texto-secundario); padding: 40px;">
+                No hay productos de hombre registrados en esta categoría.
+            </p>`;
+        return;
+    }
+
+    grid.innerHTML = visibles.map(prod => {
+        const esFavorito = favoritos.some(fav => Number(fav.id) === Number(prod.id));
+        const imgSrc = prod.imagen && prod.imagen.trim() !== '' ? prod.imagen : IMAGEN_RESPALDO_HOMBRE;
+
+        return `
+            <article class="product-card" data-id="${prod.id}" data-categoria="${prod.categoria}">
+                <div class="product-img-box">
+                    <button type="button" class="fav-btn" onclick="toggleFavorito(${prod.id})">
+                        ${esFavorito ? '❤️' : '🤍'}
+                    </button>
+                    <img src="${imgSrc}" alt="${prod.nombre}"
+                         onerror="this.onerror=null; this.src='${IMAGEN_RESPALDO_HOMBRE}';">
+                </div>
+                <div class="product-body">
+                    <span class="product-category">${prod.categoria}</span>
+                    <h3 class="product-title">${prod.nombre}</h3>
+                    <p class="product-skin">Para: ${prod.tipoPiel}</p>
+                </div>
+                <div class="product-footer">
+                    <span class="product-price">$${Number(prod.precio).toFixed(2)}</span>
+                    <div>
+                        <a href="DetalleProducto.html?id=${prod.id}" class="btn-detail">Ver</a>
+                        <button type="button" class="btn-cart" onclick="agregarCarrito(${prod.id})">🛒 Añadir</button>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join('');
 }
 
 function toggleFavorito(id) {
     const productosHombre = obtenerProductosHombre();
-    const producto = productosHombre.find(p => p.id == id);
+    const producto = productosHombre.find(p => Number(p.id) === Number(id));
     const favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
 
-    const index = favoritos.findIndex(fav => fav.id == id);
+    const index = favoritos.findIndex(fav => Number(fav.id) === Number(id));
     if (index !== -1) {
         favoritos.splice(index, 1);
     } else if (producto) {
@@ -158,12 +193,12 @@ function toggleFavorito(id) {
 
     localStorage.setItem('skiniverse_favoritos', JSON.stringify(favoritos));
     actualizarContadores();
-    sincronizarCorazonesFavoritos();
+    renderizarCatalogoHombre();
 }
 
 function agregarCarrito(id) {
     const productosHombre = obtenerProductosHombre();
-    const producto = productosHombre.find(p => p.id == id);
+    const producto = productosHombre.find(p => Number(p.id) === Number(id));
     if (producto) {
         const carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
         carrito.push(producto);
@@ -213,7 +248,7 @@ function eliminarDeFavoritos(index) {
     favoritos.splice(index, 1);
     localStorage.setItem('skiniverse_favoritos', JSON.stringify(favoritos));
     actualizarContadores();
-    sincronizarCorazonesFavoritos();
+    renderizarCatalogoHombre();
     abrirFavoritos();
 }
 
