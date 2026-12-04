@@ -1,71 +1,236 @@
-// Estado inicial de la aplicación y datos simulados
-let productos = [
-    { id: 1, imagen: 'https://via.placeholder.com/35', nombre: 'Limpiadores de espuma', categoria: 'Limpiadores', tipoPiel: 'Todo tipo de piel', precio: 30000, stock: 51, tipo: 'propios' },
-    { id: 2, imagen: 'https://via.placeholder.com/35', nombre: 'Sérum de Ácido Hialurónico', categoria: 'Tratamientos', tipoPiel: 'Seca / Mixta', precio: 45000, stock: 12, tipo: 'externos' }
+const STORAGE_KEY = 'skiniverse_productos_v2';
+const RUTA_MODELO_PRODUCTO = '../Modelo/ProductoModelo.php';
+
+const IMAGEN_POR_DEFECTO =
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+        <rect width="60" height="60" rx="10" fill="#e0f2fe"/>
+        <path d="M30 14 C30 14, 18 29, 18 37 C18 43.6 23.4 49 30 49 C36.6 49 42 43.6 42 37 C42 29, 30 14, 30 14 Z" fill="#38bdf8"/>
+    </svg>`);
+
+const productosPorDefecto = [
+    {
+        id: 1,
+        imagen: IMAGEN_POR_DEFECTO,
+        nombre: 'Gel Limpiador Control Grasa',
+        genero: 'hombre',
+        categoria: 'Limpiadores',
+        tipoPiel: 'Grasa / Mixta',
+        precio: 34000,
+        stock: 25
+    },
+    {
+        id: 2,
+        imagen: IMAGEN_POR_DEFECTO,
+        nombre: 'Bálsamo Calmante Post-Afeitado',
+        genero: 'hombre',
+        categoria: 'Post-Afeitado',
+        tipoPiel: 'Todo tipo de piel',
+        precio: 39000,
+        stock: 18
+    },
+    {
+        id: 3,
+        imagen: IMAGEN_POR_DEFECTO,
+        nombre: 'Crema Hidratante Toque Mate',
+        genero: 'hombre',
+        categoria: 'Hidratantes',
+        tipoPiel: 'Normal / Grasa',
+        precio: 42000,
+        stock: 20
+    },
+    {
+        id: 4,
+        imagen: IMAGEN_POR_DEFECTO,
+        nombre: 'Protector Solar Fluido Invisible SPF 50+',
+        genero: 'hombre',
+        categoria: 'Protección Solar',
+        tipoPiel: 'Todo tipo de piel',
+        precio: 48000,
+        stock: 30
+    },
+    {
+        id: 5,
+        imagen: IMAGEN_POR_DEFECTO,
+        nombre: 'Espuma Limpiadora Hidratante',
+        genero: 'mujer',
+        categoria: 'Limpiadores',
+        tipoPiel: 'Todo tipo de piel',
+        precio: 36950,
+        stock: 51
+    },
+    {
+        id: 6,
+        imagen: IMAGEN_POR_DEFECTO,
+        nombre: 'Sérum de Ácido Hialurónico',
+        genero: 'mujer',
+        categoria: 'Tratamientos',
+        tipoPiel: 'Seca / Mixta',
+        precio: 45000,
+        stock: 15
+    }
 ];
 
-let filtroActual = 'todos';
+let productos = [];
+let generoActual = 'todos';
+let imagenTemporalDataUrl = '';
 
 document.addEventListener('DOMContentLoaded', () => {
+    cargarProductos();
     renderizarTabla();
 
-    // Eventos de Pestañas de Filtro
-    document.querySelectorAll('.tab').forEach(tab => {
-        tab.addEventListener('click', (e) => {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            e.target.classList.add('active');
-            filtroActual = e.target.dataset.filtro;
-            renderizarTabla();
-        });
-    });
-
-    // Control del formulario de productos (Crear / Editar)
     const formProducto = document.getElementById('formProducto');
     if (formProducto) {
         formProducto.addEventListener('submit', guardarProducto);
     }
 });
 
-// --- RENDERIZADO DE TABLA ---
+function cargarProductos() {
+    const guardados = localStorage.getItem(STORAGE_KEY);
+    if (!guardados) {
+        productos = [...productosPorDefecto];
+        guardarEnStorage();
+    } else {
+        productos = JSON.parse(guardados);
+    }
+}
+
+function guardarEnStorage() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(productos));
+}
+
+async function sincronizarConModelo(accion, payload = {}) {
+    try {
+        const opciones = accion === 'listar'
+            ? { method: 'GET' }
+            : {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ accion, ...payload })
+            };
+
+        const url = accion === 'listar'
+            ? `${RUTA_MODELO_PRODUCTO}?accion=listar&genero=${encodeURIComponent(generoActual)}`
+            : RUTA_MODELO_PRODUCTO;
+
+        const resp = await fetch(url, opciones);
+        if (!resp.ok) return null;
+        return await resp.json();
+    } catch (_) {
+        return null;
+    }
+}
+
+function mostrarTodos() {
+    generoActual = 'todos';
+    const selectGenero = document.getElementById('filtroGenero');
+    if (selectGenero) selectGenero.value = 'todos';
+    document.querySelectorAll('.tab').forEach(t => t.classList.add('active'));
+    renderizarTabla();
+}
+
+function cambiarGenero(nuevoGenero) {
+    generoActual = nuevoGenero;
+    renderizarTabla();
+}
+
 function renderizarTabla() {
     const tbody = document.getElementById('tbodyProductos');
     if (!tbody) return;
     tbody.innerHTML = '';
 
     const productosFiltrados = productos.filter(p => {
-        if (filtroActual === 'todos') return true;
-        return p.tipo === filtroActual;
+        if (generoActual === 'todos') return true;
+        return p.genero === generoActual;
     });
 
     if (productosFiltrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding: 25px;">No hay productos registrados en esta categoría.</td></tr>`;
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align:center; color:#94a3b8; padding: 25px;">
+                    No hay productos registrados en esta sección.
+                </td>
+            </tr>`;
         return;
     }
 
     productosFiltrados.forEach(p => {
+        const esHombre = p.genero === 'hombre';
+        const etiquetaGenero = esHombre
+            ? `<span class="badge-genero badge-hombre">👨 Hombre</span>`
+            : `<span class="badge-genero badge-mujer">👩 Mujer</span>`;
+
+        const imgSrc = p.imagen && p.imagen.trim() !== '' ? p.imagen : IMAGEN_POR_DEFECTO;
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><img src="${p.imagen}" alt="${p.nombre}" class="product-img"></td>
+            <td>
+                <img src="${imgSrc}" alt="${p.nombre}" class="product-img"
+                     onerror="this.onerror=null; this.src='${IMAGEN_POR_DEFECTO}';">
+            </td>
             <td><strong>${p.nombre}</strong></td>
+            <td>${etiquetaGenero}</td>
             <td>${p.categoria}</td>
             <td>${p.tipoPiel}</td>
-            <td>$${Number(p.precio).toLocaleString()}</td>
+            <td>$${Number(p.precio).toLocaleString('es-CO')}</td>
             <td><span class="stock-badge">${p.stock} unidades</span></td>
             <td>
-                <button class="btn-edit" onclick="abrirModalEditar(${p.id})">✏️ Editar</button>
-                <button class="btn-view" onclick="verProducto(${p.id})">👁️ Ver</button>
-                <button class="btn-delete" onclick="eliminarProducto(${p.id})">🗑️ Borrar</button>
+                <div class="acciones-grupo">
+                    <button type="button" class="btn-edit" onclick="abrirModalEditar(${p.id})">✏️ Editar</button>
+                    <button type="button" class="btn-view" onclick="verProducto(${p.id})">👁️ Ver</button>
+                    <button type="button" class="btn-delete" onclick="eliminarProducto(${p.id})">🗑️ Borrar</button>
+                </div>
             </td>
         `;
         tbody.appendChild(tr);
     });
 }
 
-// --- GESTIÓN DE MODALES DE PRODUCTOS ---
+function actualizarVistaPrevia(src) {
+    const img = document.getElementById('previewImagen');
+    const texto = document.getElementById('previewTexto');
+    if (!img || !texto) return;
+
+    if (src && src.trim() !== '') {
+        img.src = src;
+        img.style.display = 'block';
+        texto.style.display = 'none';
+    } else {
+        img.src = '';
+        img.style.display = 'none';
+        texto.style.display = 'inline';
+    }
+}
+
+function previsualizarArchivo(input) {
+    const archivo = input.files && input.files[0];
+    if (!archivo) return;
+
+    const lector = new FileReader();
+    lector.onload = (e) => {
+        imagenTemporalDataUrl = e.target.result;
+        document.getElementById('imagenUrl').value = '';
+        actualizarVistaPrevia(imagenTemporalDataUrl);
+    };
+    lector.readAsDataURL(archivo);
+}
+
+function previsualizarUrl(url) {
+    imagenTemporalDataUrl = '';
+    actualizarVistaPrevia(url.trim());
+}
+
 function abrirModalCrear() {
     const form = document.getElementById('formProducto');
     if (form) form.reset();
+
+    imagenTemporalDataUrl = '';
     document.getElementById('productoId').value = '';
+    if (generoActual === 'hombre' || generoActual === 'mujer') {
+        document.getElementById('genero').value = generoActual;
+    }
+
+    actualizarVistaPrevia(IMAGEN_POR_DEFECTO);
     document.getElementById('modalTitulo').innerText = 'Agregar Nuevo Producto';
     document.getElementById('modalFormulario').style.display = 'flex';
 }
@@ -74,74 +239,91 @@ function abrirModalEditar(id) {
     const p = productos.find(prod => prod.id === id);
     if (!p) return;
 
+    const form = document.getElementById('formProducto');
+    if (form) form.reset();
+
+    imagenTemporalDataUrl = '';
     document.getElementById('productoId').value = p.id;
     document.getElementById('nombre').value = p.nombre;
+    document.getElementById('genero').value = p.genero || 'mujer';
     document.getElementById('categoria').value = p.categoria;
     document.getElementById('tipoPiel').value = p.tipoPiel;
     document.getElementById('precio').value = p.precio;
     document.getElementById('stock').value = p.stock;
-    document.getElementById('tipo').value = p.tipo;
+
+    const esUrl = p.imagen && !p.imagen.startsWith('data:image');
+    document.getElementById('imagenUrl').value = esUrl ? p.imagen : '';
+    actualizarVistaPrevia(p.imagen || IMAGEN_POR_DEFECTO);
 
     document.getElementById('modalTitulo').innerText = 'Editar Producto';
     document.getElementById('modalFormulario').style.display = 'flex';
 }
 
-function guardarProducto(e) {
+async function guardarProducto(e) {
     e.preventDefault();
     const id = document.getElementById('productoId').value;
-    
-    const nuevoProducto = {
+    const existente = id ? productos.find(p => p.id === parseInt(id)) : null;
+
+    const urlEscrita = document.getElementById('imagenUrl').value.trim();
+    let imagenFinal = IMAGEN_POR_DEFECTO;
+
+    if (imagenTemporalDataUrl) {
+        imagenFinal = imagenTemporalDataUrl;
+    } else if (urlEscrita) {
+        imagenFinal = urlEscrita;
+    } else if (existente && existente.imagen) {
+        imagenFinal = existente.imagen;
+    }
+
+    const productoActualizado = {
         id: id ? parseInt(id) : Date.now(),
-        imagen: 'https://via.placeholder.com/35',
-        nombre: document.getElementById('nombre').value,
-        categoria: document.getElementById('categoria').value,
-        tipoPiel: document.getElementById('tipoPiel').value,
+        imagen: imagenFinal,
+        nombre: document.getElementById('nombre').value.trim(),
+        genero: document.getElementById('genero').value,
+        categoria: document.getElementById('categoria').value.trim(),
+        tipoPiel: document.getElementById('tipoPiel').value.trim(),
         precio: parseFloat(document.getElementById('precio').value),
-        stock: parseInt(document.getElementById('stock').value),
-        tipo: document.getElementById('tipo').value
+        stock: parseInt(document.getElementById('stock').value)
     };
 
     if (id) {
         const index = productos.findIndex(p => p.id === parseInt(id));
-        productos[index] = nuevoProducto;
+        if (index !== -1) productos[index] = productoActualizado;
+        await sincronizarConModelo('actualizar', productoActualizado);
     } else {
-        productos.push(nuevoProducto);
+        productos.push(productoActualizado);
+        await sincronizarConModelo('crear', productoActualizado);
     }
 
+    guardarEnStorage();
     cerrarModal('modalFormulario');
     renderizarTabla();
 }
 
-function eliminarProducto(id) {
+async function eliminarProducto(id) {
     if (confirm('¿Estás seguro de eliminar este producto del inventario?')) {
         productos = productos.filter(p => p.id !== id);
+        await sincronizarConModelo('eliminar', { id });
+        guardarEnStorage();
         renderizarTabla();
     }
 }
 
 function cerrarModal(idModal) {
-    document.getElementById(idModal).style.display = 'none';
+    const modal = document.getElementById(idModal);
+    if (modal) modal.style.display = 'none';
 }
 
-// --- BOTONES FUNCIONALES CON REDIRECCIÓN A PÁGINAS APARTE ---
 function irInicio() {
     window.location.href = "PaginaPrincipal.html";
 }
 
 function irCatalogo() {
-    window.location.href = "PaginaPrincipal.html"; // O tu página de catálogo si la tienes separada
+    window.location.href = "CatalogoUsuario.html";
 }
 
 function irPrivacidad() {
     alert("Políticas de Privacidad y Términos de Uso de Skiniverse: Tu Piel, Tu Propio Universo.");
-}
-
-function verPedidos() {
-    window.location.href = "AdminPedidos.html";
-}
-
-function verUsuarios() {
-    window.location.href = "AdminUsuarios.html";
 }
 
 function verProducto(id) {
