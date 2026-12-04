@@ -124,6 +124,7 @@ class Login {
     #sesion;
     #google;
     #endpointLogin;
+    #rutaAdmin;
     #rutaSeleccionCatalogo;
     #rutaHombre;
     #rutaMujer;
@@ -140,6 +141,7 @@ class Login {
         mensajeId = "mensajeEstado",
         tarjetaHombreId = "tarjetaHombre",
         tarjetaMujerId = "tarjetaMujer",
+        rutaAdmin = "./AdminProductos.html",
         rutaSeleccionCatalogo = "./SeleccionCatalogo.html",
         rutaHombre = "./Hombre.html",
         rutaMujer = "./Mujer.html",
@@ -152,6 +154,7 @@ class Login {
         this.#btnHombre = document.getElementById(tarjetaHombreId);
         this.#btnMujer = document.getElementById(tarjetaMujerId);
         this.#sesion = new SesionSkiniverse();
+        this.#rutaAdmin = rutaAdmin;
         this.#rutaSeleccionCatalogo = rutaSeleccionCatalogo;
         this.#rutaHombre = rutaHombre;
         this.#rutaMujer = rutaMujer;
@@ -191,6 +194,12 @@ class Login {
         this.#sesionPendiente = datosSesion;
         this.#sesion.guardar(datosSesion);
         this.#mostrarMensaje(datosSesion.mensajeBienvenida || "¡Bienvenid@ a Skiniverse!", "exito");
+
+        const rolNormalizado = String(datosSesion.rol || "cliente").trim().toLowerCase();
+        if (rolNormalizado === "admin") {
+            window.location.href = this.#rutaAdmin;
+            return;
+        }
 
         window.location.href = this.#rutaSeleccionCatalogo;
     }
@@ -284,6 +293,7 @@ class Login {
 document.addEventListener("DOMContentLoaded", () => {
     const login = new Login({
         clientIdGoogle: "954896025303-bj9atg3e6d5qrpjpe5ig702b9t2rou7m.apps.googleusercontent.com",
+        rutaAdmin: "./AdminProductos.html",
         rutaSeleccionCatalogo: "./SeleccionCatalogo.html",
         rutaHombre: "./Hombre.html",
         rutaMujer: "./Mujer.html",

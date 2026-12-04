@@ -404,12 +404,7 @@ body {
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-.preview-box img {
-    width: 48px;
-    height: 48px;
-    object-fit: cover;
-    border-radius: 8px;
-
+}
 
 .modal-actions {
     display: flex;
