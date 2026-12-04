@@ -7,12 +7,12 @@
     <link rel="stylesheet" href="../assets/CSS/EstiloAdmin.css">
 
     <style>
-        /*Resetear la margen y las fuente*/
-        *{
+        /* Resetear márgenes y configurar tipografía base para todos los elementos */
+        * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         body {
             background-color: #f3f0f8;
@@ -29,9 +29,42 @@
             justify-content: space-between;
             padding: 25px 20px;
         }
+        .logo-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo-area p {
+            font-size: 12px;
+            color: #d1c4e9;
+        }
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .nav-menu li a,
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            color: #d1c4e9;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        .nav-menu li.active a,
+        .nav-menu li a:hover,
+        .sidebar-footer a:hover {
+            background-color: #48336d;
+            color: white;
+        }
     </style>
 </head>
+
 <body>
+    <!-- BARRA LATERAL -->
     <div class="sidebar">
         <div class="sidebar-top">
             <div class="logo-area">
@@ -42,78 +75,145 @@
             <ul class="nav-menu">
                 <li class="active"><a href="AdminPedidos.html">📦 Pedidos</a></li>
                 <li><a href="AdminProductos.html">🛍️ Productos</a></li>
-                <li><a href="#">👥 Clientes</a></li>
+                <li><a href="Clientes.html">👥 Clientes</a></li>
+                <li><a href="Inventario.html">📦 Inventario</a></li>
+                <li><a href="Reportes.html">📊 Reportes</a></li>
+                <li><a href="Configuracion.html">⚙️ Configuración</a></li>
             </ul>
         </div>
         <div class="sidebar-footer">
-            <a href="Login.html" onclick="cerrarSesion()">🚪 Cerrar sesión</a>
+            <a href="Login.html" onclick="return confirm('¿Deseas cerrar sesión?')">🚪 Cerrar sesión</a>
         </div>
     </div>
-<div class="main-content" style="flex: 1; padding: 30px; overflow-y: auto; ">
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main-content" style="flex: 1; padding: 30px; overflow-y: auto;">
+
+        <!-- Barra superior -->
+        <div class="top-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 15px; flex-wrap: wrap;">
+            <div class="search-bar-top" style="background: white; padding: 10px 20px; border-radius: 30px; display: flex; align-items: center; width: 320px;">
+                <span>🔍</span>
+                <input type="text" id="buscarPedidoTop" placeholder="Buscar pedidos, clientes..." style="border: none; outline: none; margin-left: 10px; width: 100%;">
+            </div>
+
+            <!-- Perfil fijo de Administrador -->
+            <div class="user-profile" style="display: flex; align-items: center; gap: 12px;">
+                <div class="avatar" style="background-color: #48336d; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">KR</div>
+                <div class="user-info">
+                    <h4 id="nombreAdmin" style="font-size: 14px; color: #261742; margin-bottom: 2px;">Karen Rincón</h4>
+                    <span id="etiquetaPerfil" style="font-size: 12px; color: #777;">Administrador</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Encabezado de página -->
+        <div class="page-header" style="background: white; padding: 25px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <div>
+                <h1 id="tituloPanelPedidos" style="font-size: 32px; color: #261742; display: flex; align-items: center; gap: 12px;">
+                <img src="../img/icono-pedidos.png" alt="Pedidos" style="width: 34px; height: 34px;">
+                Pedidos
+                </h1>
+                <p id="subtituloPanelPedidos" style="font-size: 13px; color: #777;">Gestiona y da seguimiento a todos los pedidos de Skiniverse.</p>
+            </div>
+            <button type="button" id="btnExportarReporte" onclick="window.print()" style="background-color: #48336d; color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer;">⬇️ Exportar Reporte</button>
+        </div>
+
+        <!-- Tarjetas de resumen -->
+        <div class="stats-grid">
+    <div class="stat-card card-total">
+        <div class="stat-main">
+            <div class="stat-icon">🛍️</div>
+            <div class="stat-texto">
+                <h3 id="totalPedidosCount">0</h3>
+                <span>Total de pedidos</span>
+            </div>
+        </div>
+        <span class="stat-trend trend-total">↑ +12%</span>
+    </div>
+
+    <div class="stat-card card-completados">
+        <div class="stat-main">
+            <div class="stat-icon">✓</div>
+            <div class="stat-texto">
+                <h3 id="pedidosCompletadosCount">0</h3>
+                <span>Pedidos completados</span>
+            </div>
+        </div>
+        <span class="stat-trend trend-completados">↑ +8%</span>
+    </div>
+
+    <div class="stat-card card-proceso">
+        <div class="stat-main">
+            <div class="stat-icon">🕒</div>
+            <div class="stat-texto">
+                <h3 id="pedidosEnProcesoCount">0</h3>
+                <span>En proceso</span>
+            </div>
+        </div>
+        <span class="stat-trend trend-proceso">↑ +5%</span>
+    </div>
+
+    <div class="stat-card card-cancelados">
+        <div class="stat-main">
+            <div class="stat-icon">✕</div>
+            <div class="stat-texto">
+                <h3 id="pedidosCanceladosCount">0</h3>
+                <span>Cancelados</span>
+            </div>
+        </div>
+        <span class="stat-trend trend-cancelados">↑ +2%</span>
+    </div>
+</div>
+
+        <!-- Buscador y filtro de estado -->
+<div style="display: flex; gap: 15px; margin-bottom: 20px; align-items: center;">
+    <input type="text" id="buscarPedido" placeholder="🔎 Buscar por número de pedido o cliente..." style="flex: 1; padding: 10px 15px; border-radius: 10px; border: 1px solid #e0def4; outline: none; background: white;">
     
-    <div class="top-bar" style="display: flex;justify-content: space-around; align-items: center; margin-bottom: 30px;">
-        <div class="search-bar-top" style="background: white; padding: 10px 20px; border-radius: 30px; display: flex; align-items: center;">
-            <span>🔍</span>
-            <input type="text" placeholder="Buscar pedidos, clientes..." style="border: none; margin-left: 10px;">
-        </div>
-
-        <div class="user-profile" style="display: flex; align-items: center; gap: 12px;">
-            <div class="avatar" style="background-color: #48336d; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">Tú</div>
-            <div class="user-info">
-                <h4 style="font-size: 12px; color: #777;">Administrador</p>
-            </div>            
-        </div>
-</div>
-
-<div class="page-header" style="background: white; padding: 25px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-    <div>
-        <h1 style="font-size: 22px; color: #261742;">Pedidos</h1>
-            <p style="font-size: 13px; color: #777;">Gestiona y da seguimiento a todos los pedidos.</p>
-            </div>
-            <button style="background-color: #48336d; color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer;">⬇️ Exportar Reporte</button>
-    </div>
-
-<div class="stats-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 25px;">
-    <div class="stat-card" style="background: white; padding: 20px; border-radius: 16px; position: relative;">
-        <span style="position: absolute; top: 20px; right: 20px; background: #e8f8f0; color: #10b981; font-size: 11px; padding: 4px 8px; border-radius: 20px; font-weight: bold;">↑ +12%</span>
-        <span style="font-size: 13px; color: #777;">Total de pedidos</span>
-        <h3 style="font-size: 24px; color: #261742; margin-top: 10px;">124</h3>
-    </div>
-</div>
-
-<div style="display: flex; gap: 15px; margin-bottom: 20px;">
-    <input type="text" placeholder="Buscar por número de pedido..." style="flex: 1; padding: 10px 15px; border-radius: 10px; border: 1px solid #e0def4; outline: none;">
-    <select style="padding: 10px 15px; border-radius: 10px; border: 1px solid #e0def4; background: white;">
-        <option>Todos los estados</option>
-        <option>Completado</option>
-        <option>En proceso</option>
+    <select id="filtroEstado" style="padding: 10px 15px; border-radius: 10px; border: 1px solid #e0def4; background: white; outline: none;">
+        <option value="Todos">Todos los estados</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="En proceso">En proceso</option>
+        <option value="Completado">Completado</option>
+        <option value="Cancelado">Cancelado</option>
     </select>
-</div>
+    
+    <select id="filtro" style="padding: 10px 15px; border-radius: 10px; border: 1px solid #e0def4; background: white; outline: none;">
+        <option value="30">Últimos 30 días</option>
+        <option value="7">Últimos 7 días</option>
+        <option value="todos">Todas las fechas</option>
+    </select>
 
-<div style="background: white; border-radius: 16px; overflow: hidden;">
-    <table style="width: 100%; border-collapse: collapse; text-align: left;">
-        <thead>
-            <tr style="background-color: #f8f7fc;">
-                <th style="padding: 15px 20px; font-size: 13px; color: #555;">N.° Pedido</th>
-                <th style="padding: 15px 20px; font-size: 13px; color: #555;">Cliente</th>
-                <th style="padding: 15px 20px; font-size: 13px; color: #555;">Total</th>
-                <th style="padding: 15px 20px; font-size: 13px; color: #555;">Estado</th>
-                <th style="padding: 15px 20px; font-size: 13px; color: #555;">Acciones</th>
-            </tr>
-        </thead>
-    <tbody>
-            <tr>
-                <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;"><b>#SKN-00124</b></td>
-                <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">María López</td>
-                <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">$89.900</td>
-                <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">
-                    <span style="background-color: #e8f8f0; color: #10b981; padding: 5px 12px; border-radius: 20px; font-size: 12px;">✔ Completado</span>
-                </td>
-                <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">
-                    <button style="background: #f3f0f8; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: #48336d;">👁️ Ver</button>
-                </td>
-            </tr>
-    </tbody>
-                </table>
-            </div>
+    <button type="button" id="btnLimpiarFiltros" title="Limpiar filtros" style="padding: 10px 13px; border-radius: 10px; border: 1px solid #e0def4; background: white; color: #261742; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+    </button>
+</div>
+        <!-- Tabla de pedidos -->
+        <div style="background: white; border-radius: 16px; overflow: hidden;">
+            <table id="tablaPedidos" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="background-color: #f8f7fc;">
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">N.° Pedido</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Cliente</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Fecha</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Total</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Estado</th>
+                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpoTablaPedidos">
+
+                    
+                    <tr>
+                        <td colspan="6" style="padding: 20px; text-align: center; color: #777;">Cargando pedidos...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script src="../Controlador/AdminPedidos.js"></script>
 </body>
+</html>

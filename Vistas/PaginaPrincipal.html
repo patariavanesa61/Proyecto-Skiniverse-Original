@@ -22,13 +22,13 @@
                 <li><a href="Privacidad.html">Privacidad</a></li>
                 <li><a href="Registro.html" class="btn-register">Registrarse</a></li>
                 <li><a href="Login.html" class="btn-login">Iniciar Sesión</a></li>
-                <li>
-                    <select id="opciones" name="opciones" class="nav-select" aria-label="Elige una opción">
+               <li>
+                    <select id="opciones" name="opciones" class="nav-select" aria-label="Elige una opción" onchange="if(this.value === 'Escaneo Facial') window.location.href = 'EscaneoFacial.html';">
                         <option value="" selected disabled>Elige una opción</option>
                         <option value="hombre">Hombre</option>
                         <option value="mujer">Mujer</option>
                         <option value="rutinas">Rutinas</option>
-                
+                        <option value="Escaneo Facial">Escaneo Facial</option>
                     </select>
                 </li>
             </ul>
@@ -206,6 +206,7 @@
             <button type="submit" class="btn">Suscribirme</button>
         </form>
     </section>
+    
 
     <footer>
         <p>&copy; 2026 Skiniverse. Todos los derechos reservados.</p>

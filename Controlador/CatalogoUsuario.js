@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function poblarSelectorCategorias() {
     const select = document.getElementById('selectCategoria');
     let productos = JSON.parse(localStorage.getItem('skiniverse_productos')) || [];
-    
+
     const categoriasUnicas = [...new Set(productos.map(p => p.categoria ? p.categoria.trim() : 'General'))];
 
     let html = `<option value="" disabled selected>Productos por Categoria</option>`;
@@ -120,7 +120,6 @@ function actualizarContadores() {
     document.getElementById('favCount').innerText = favoritos.length;
 }
 
-// Función para mostrar el modal de Favoritos con botón de eliminar
 function abrirFavoritos() {
     const lista = document.getElementById('listaFavoritos');
     lista.innerHTML = '';
@@ -149,17 +148,10 @@ function abrirFavoritos() {
     document.getElementById('modalFavoritos').style.display = 'flex';
 }
 
-// Nueva función para eliminar un elemento de favoritos por su posición (índice)
 function eliminarDeFavoritos(index) {
     let favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
-    
-    // Eliminamos el producto del arreglo de favoritos
     favoritos.splice(index, 1);
-    
-    // Actualizamos el localStorage
     localStorage.setItem('skiniverse_favoritos', JSON.stringify(favoritos));
-    
-    // Actualizamos el contador general, la grilla del catálogo (para cambiar el corazón ❤️ a 🤍) y refrescamos el modal
     actualizarContadores();
     renderizarCatalogo();
     abrirFavoritos();
@@ -175,7 +167,7 @@ function abrirCarrito() {
         lista.innerHTML = `<p style="text-align: center; color: var(--texto-secundario); padding: 15px;">Tu carrito está vacío.</p>`;
     } else {
         carrito.forEach((item, index) => {
-            total += item.precio;
+            total += Number(item.precio || 0);
             lista.innerHTML += `
                 <div class="cart-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde-suave);">
                     <div style="display: flex; align-items: center; gap: 10px;">
@@ -201,8 +193,9 @@ function eliminarDelCarrito(index) {
     carrito.splice(index, 1);
     localStorage.setItem('skiniverse_carrito', JSON.stringify(carrito));
     actualizarContadores();
-    abrirCarrito(); // Refresca el modal del carrito al instante
+    abrirCarrito();
 }
+
 function abrirCheckout() {
     let carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
     if (carrito.length === 0) {
@@ -213,12 +206,58 @@ function abrirCheckout() {
     document.getElementById('modalCheckout').style.display = 'flex';
 }
 
-function procesarPago(e) {
+async function procesarPago(e) {
     e.preventDefault();
-    alert("¡Pago procesado con éxito! Gracias por tu compra en Skiniverse.");
-    localStorage.removeItem('skiniverse_carrito');
-    actualizarContadores();
-    cerrarModal('modalCheckout');
+
+    const carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
+    if (carrito.length === 0) {
+        alert("Tu carrito está vacío.");
+        return;
+    }
+
+    const inputNombre = document.getElementById('nombreCompleto');
+    const inputDireccion = document.getElementById('direccionEnvio');
+    const nombreCompleto = inputNombre ? inputNombre.value.trim() : '';
+    const direccionEntrega = inputDireccion ? inputDireccion.value.trim() : '';
+
+    if (!nombreCompleto) {
+        alert("Por favor ingresa tu nombre completo.");
+        return;
+    }
+
+    if (!direccionEntrega) {
+        alert("Por favor ingresa una dirección de envío.");
+        return;
+    }
+
+    const total = carrito.reduce((acc, item) => acc + Number(item.precio || 0), 0);
+
+    try {
+        const resp = await fetch('../Modelo/guardar_pedido.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nombreCompleto,
+                direccionEntrega,
+                total
+            })
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok || !data.ok) {
+            alert(data.error || "No se pudo registrar el pedido en la base de datos.");
+            return;
+        }
+
+        alert(`¡Pago procesado con éxito! Pedido #SKN-${String(data.idPedido).padStart(5, '0')} enviado a entregas.`);
+        localStorage.removeItem('skiniverse_carrito');
+        actualizarContadores();
+        e.target.reset();
+        cerrarModal('modalCheckout');
+    } catch (err) {
+        alert("Error de conexión al guardar el pedido.");
+    }
 }
 
 function cerrarModal(id) {

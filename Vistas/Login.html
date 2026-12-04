@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +8,7 @@
     <link rel="stylesheet" href="../assets/CSS/EstiloLogin.css">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
+
 <body>
     <div class="Container-Login">
         <h2>¡Bienvenid@ a Skiniverse!</h2>
@@ -31,17 +33,68 @@
 
             <div class="separador-google">
                 <span>o continúa con</span>
-                
             </div>
+            <div id="modalGeneroCatalogo" class="modal-genero" style="display: none;" aria-hidden="true">
+    <div class="modal-genero__contenido">
+        <h3>¡Bienvenid@ a Skiniverse!</h3>
+        <p class="modal-genero__subtitulo">¿Eres hombre o mujer? Elige tu catálogo:</p>
 
-            <div id="btnGoogleLogin" class="contenedor-boton-google"></div>
+        <div class="tarjetas-genero">
+            <button type="button" id="tarjetaHombre" class="tarjeta-genero tarjeta-genero--hombre" data-genero="hombre">
+                <span class="tarjeta-genero__badge">Hombre</span>
+                <span class="tarjeta-genero__titulo">¿Eres hombre?</span>
+                <span class="tarjeta-genero__desc">Ir al catálogo de hombre</span>
+            </button>
+
+            <button type="button" id="tarjetaMujer" class="tarjeta-genero tarjeta-genero--mujer" data-genero="mujer">
+                <span class="tarjeta-genero__badge">Mujer</span>
+                <span class="tarjeta-genero__titulo">¿Eres mujer?</span>
+                <span class="tarjeta-genero__desc">Ir al catálogo de mujer</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+            <a href="../Modelo/googleLogin.php" class="btn-google">
+                <svg class="icono-google" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path fill="#4285F4"
+                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.72z" />
+                    <path fill="#34A853"
+                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+                    <path fill="#FBBC05"
+                        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+                    <path fill="#EA4335"
+                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
+                </svg>
+                <span>Iniciar sesión con Google</span>
+            </a>
 
             <p class="texto-link">
                 ¿No tienes una cuenta? <a href="Registro.html">Regístrate aquí</a>
             </p>
         </form>
+        <!-- Selector de catálogo tras iniciar sesión -->
+        <div id="modalGeneroCatalogo" class="modal-genero" style="display: none;" aria-hidden="true">
+            <div class="modal-genero__contenido">
+                <h3>¡Bienvenid@ a Skiniverse!</h3>
+                <p>Elige el catálogo que deseas explorar:</p>
+
+                <div class="tarjetas-genero">
+                    <button type="button" id="tarjetaHombre" class="tarjeta-genero" data-genero="hombre">
+                        <span class="tarjeta-genero__titulo">Hombre</span>
+                        <span class="tarjeta-genero__desc">Ir al catálogo de hombre</span>
+                    </button>
+
+                    <button type="button" id="tarjetaMujer" class="tarjeta-genero" data-genero="mujer">
+                        <span class="tarjeta-genero__titulo">Mujer</span>
+                        <span class="tarjeta-genero__desc">Ir al catálogo de mujer</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="../Controlador/Login.js"></script>
 </body>
+
 </html>
