@@ -46,84 +46,8 @@
             </select>
         </div>
 
-        <!-- Cuadrícula de Productos (cada tarjeta lleva su imagen aquí en el HTML) -->
-        <section id="gridHombre" class="grid-productos-hombre">
-            <article class="product-card" data-id="101" data-categoria="Limpiadores">
-                <div class="product-img-box">
-                    <button type="button" class="fav-btn" onclick="toggleFavorito(101)">🤍</button>
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaEotLk_r_o-HjcdAspW__FNnuLxeCFoHoIe2fZ3jDXQ&s=10" alt="Gel Limpiador Control Grasa">
-                </div>
-                <div class="product-body">
-                    <span class="product-category">Limpiadores</span>
-                    <h3 class="product-title">Gel Limpiador Control Grasa</h3>
-                    <p class="product-skin">Para: Grasa / Mixta</p>
-                </div>
-                <div class="product-footer">
-                    <span class="product-price">$34.00</span>
-                    <div>
-                        <a href="DetalleProducto.html?id=101" class="btn-detail">Ver</a>
-                        <button type="button" class="btn-cart" onclick="agregarCarrito(101)">🛒 Añadir</button>
-                    </div>
-                </div>
-            </article>
-
-            <article class="product-card" data-id="102" data-categoria="Post-Afeitado">
-                <div class="product-img-box">
-                    <button type="button" class="fav-btn" onclick="toggleFavorito(102)">🤍</button>
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyvUVCtcifWk-77I_rxIElanAonJE8RZk-qS7i12UWwQ&s" alt="Bálsamo Calmante Post-Afeitado">
-                </div>
-                <div class="product-body">
-                    <span class="product-category">Post-Afeitado</span>
-                    <h3 class="product-title">Bálsamo Calmante Post-Afeitado</h3>
-                    <p class="product-skin">Para: Todo tipo de piel</p>
-                </div>
-                <div class="product-footer">
-                    <span class="product-price">$39.00</span>
-                    <div>
-                        <a href="DetalleProducto.html?id=102" class="btn-detail">Ver</a>
-                        <button type="button" class="btn-cart" onclick="agregarCarrito(102)">🛒 Añadir</button>
-                    </div>
-                </div>
-            </article>
-
-            <article class="product-card" data-id="103" data-categoria="Hidratantes">
-                <div class="product-img-box">
-                    <button type="button" class="fav-btn" onclick="toggleFavorito(103)">🤍</button>
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSj2K_d6EnJguC8lkFb-dVliAVkTt59rOC_mFeEaus9aw&s=10" alt="Crema Hidratante Toque Mate">
-                </div>
-                <div class="product-body">
-                    <span class="product-category">Hidratantes</span>
-                    <h3 class="product-title">Crema Hidratante Toque Mate</h3>
-                    <p class="product-skin">Para: Normal / Grasa</p>
-                </div>
-                <div class="product-footer">
-                    <span class="product-price">$42.00</span>
-                    <div>
-                        <a href="DetalleProducto.html?id=103" class="btn-detail">Ver</a>
-                        <button type="button" class="btn-cart" onclick="agregarCarrito(103)">🛒 Añadir</button>
-                    </div>
-                </div>
-            </article>
-
-            <article class="product-card" data-id="104" data-categoria="Protección Solar">
-                <div class="product-img-box">
-                    <button type="button" class="fav-btn" onclick="toggleFavorito(104)">🤍</button>
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlP5p6bEVPHhm3GSNkNXPaS89mosS67Suei0kt6whMXQ&s" alt="Protector Solar Fluido Invisible SPF 50+">
-                </div>
-                <div class="product-body">
-                    <span class="product-category">Protección Solar</span>
-                    <h3 class="product-title">Protector Solar Fluido Invisible SPF 50+</h3>
-                    <p class="product-skin">Para: Todo tipo de piel</p>
-                </div>
-                <div class="product-footer">
-                    <span class="product-price">$48.00</span>
-                    <div>
-                        <a href="DetalleProducto.html?id=104" class="btn-detail">Ver</a>
-                        <button type="button" class="btn-cart" onclick="agregarCarrito(104)">🛒 Añadir</button>
-                    </div>
-                </div>
-            </article>
-        </section>
+        <!-- Cuadrícula de Productos (renderizada dinámicamente desde Hombre.js) -->
+        <section id="gridHombre" class="grid-productos-hombre"></section>
     </main>
 
     <!-- Modal Favoritos -->
