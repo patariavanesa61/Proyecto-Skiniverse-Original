@@ -39,12 +39,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 5000);
 
     // --- FORMULARIO BOLETÍN ---
-    const form = id = document.getElementById('newsletterForm');
+    const form = document.getElementById('newsletterForm');
     if (form) {
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             alert('¡Gracias por suscribirte a Skiniverse!');
             form.reset();
+        });
+    }
+
+    // --- NAVEGACIÓN DEL SELECTOR DE OPCIONES ---
+    const selectorOpciones = document.getElementById('opciones');
+    if (selectorOpciones) {
+        selectorOpciones.addEventListener('change', (e) => {
+            const opcion = e.target.value;
+
+            if (opcion === 'hombre') {
+                window.location.href = 'Hombre.html';
+            } else if (opcion === 'mujer') {
+                window.location.href = 'Mujer.html';
+            }
         });
     }
 });

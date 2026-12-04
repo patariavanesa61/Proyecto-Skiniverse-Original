@@ -1,0 +1,380 @@
+class ProductoSkiniverse {
+    constructor({ id, nombre, categoria, genero, tipoPiel, activos, precio, stock, imagen }) {
+        this.id = Number(id);
+        this.nombre = nombre;
+        this.categoria = categoria;
+        this.genero = genero || 'mujer';
+        this.tipoPiel = tipoPiel;
+        this.activos = activos;
+        this.precio = Number(precio);
+        this.stock = Number(stock);
+        this.imagen = imagen;
+    }
+
+    toJSON() {
+        return {
+            id: this.id,
+            nombre: this.nombre,
+            categoria: this.categoria,
+            genero: this.genero,
+            tipoPiel: this.tipoPiel,
+            activos: this.activos,
+            precio: this.precio,
+            stock: this.stock,
+            imagen: this.imagen
+        };
+    }
+}
+
+class AlmacenamientoSkiniverse {
+    static CLAVES = {
+        PRODUCTOS: 'skiniverse_productos',
+        FAVORITOS: 'skiniverse_favoritos',
+        CARRITO: 'skiniverse_carrito'
+    };
+
+    static obtenerLista(clave) {
+        try {
+            const datos = JSON.parse(localStorage.getItem(clave));
+            return Array.isArray(datos) ? datos : [];
+        } catch {
+            return [];
+        }
+    }
+
+    static guardarLista(clave, lista) {
+        localStorage.setItem(clave, JSON.stringify(lista));
+    }
+}
+
+class CatalogoMujerController {
+    constructor(productosIniciales) {
+        this.productosIniciales = productosIniciales.map(item => new ProductoSkiniverse(item));
+        this.filtroActual = 'todos';
+    }
+
+    inicializar() {
+        this.sincronizarProductos();
+        this.poblarSelectorCategorias();
+        this.renderizarCatalogo();
+        this.actualizarContadores();
+        this.configurarCierreModalesExterno();
+    }
+
+    sincronizarProductos() {
+        const almacenados = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.PRODUCTOS);
+        const mapaPorId = new Map(almacenados.map(p => [Number(p.id), p]));
+
+        this.productosIniciales.forEach(prodInicial => {
+            if (!mapaPorId.has(prodInicial.id)) {
+                mapaPorId.set(prodInicial.id, prodInicial.toJSON());
+            } else {
+                const actual = mapaPorId.get(prodInicial.id);
+                if (!actual.imagen && prodInicial.imagen) {
+                    actual.imagen = prodInicial.imagen;
+                }
+            }
+        });
+
+        AlmacenamientoSkiniverse.guardarLista(
+            AlmacenamientoSkiniverse.CLAVES.PRODUCTOS,
+            Array.from(mapaPorId.values())
+        );
+    }
+
+    obtenerProductosMujer() {
+        const todos = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.PRODUCTOS);
+        const filtrados = todos.filter(p => p.genero && p.genero.toLowerCase() === 'mujer');
+        const listaFinal = filtrados.length > 0 ? filtrados : this.productosIniciales.map(p => p.toJSON());
+        return listaFinal.map(item => new ProductoSkiniverse(item));
+    }
+
+    poblarSelectorCategorias() {
+        const select = document.getElementById('selectCategoriaMujer');
+        if (!select) return;
+
+        const productos = this.obtenerProductosMujer();
+        const categorias = [...new Set(productos.map(p => (p.categoria || 'General').trim()))];
+
+        select.innerHTML = `<option value="" disabled selected>Filtrar por categoría</option>`;
+        categorias.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            select.appendChild(option);
+        });
+    }
+
+    seleccionarTodos() {
+        this.filtroActual = 'todos';
+        const btnTodos = document.getElementById('btnTodosMujer');
+        const select = document.getElementById('selectCategoriaMujer');
+
+        if (btnTodos) btnTodos.classList.add('active');
+        if (select) select.value = '';
+        this.renderizarCatalogo();
+    }
+
+    seleccionarCategoria() {
+        const select = document.getElementById('selectCategoriaMujer');
+        if (!select || !select.value) return;
+
+        this.filtroActual = select.value;
+        const btnTodos = document.getElementById('btnTodosMujer');
+        if (btnTodos) btnTodos.classList.remove('active');
+        this.renderizarCatalogo();
+    }
+
+    renderizarCatalogo() {
+        const grid = document.getElementById('gridMujer');
+        if (!grid) return;
+
+        const productos = this.obtenerProductosMujer();
+        const favoritos = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS);
+
+        const visibles = productos.filter(prod => {
+            if (this.filtroActual === 'todos') return true;
+            return (prod.categoria || '').trim() === this.filtroActual;
+        });
+
+        if (visibles.length === 0) {
+            grid.innerHTML = `
+                <p class="mensaje-vacio">
+                    No hay productos de mujer en esta categoría.
+                </p>
+            `;
+            return;
+        }
+
+        const imagenRespaldo = 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80';
+
+        grid.innerHTML = visibles.map(prod => {
+            const esFavorito = favoritos.some(fav => Number(fav.id) === prod.id);
+            const srcImagen = prod.imagen || imagenRespaldo;
+
+            return `
+                <article class="product-card" data-id="${prod.id}" data-categoria="${prod.categoria}">
+                    <div class="product-img-box">
+                        <button type="button" class="fav-btn ${esFavorito ? 'is-fav' : ''}"
+                                onclick="controladorMujer.toggleFavorito(${prod.id})"
+                                title="Guardar en favoritos">
+                            ${esFavorito ? '❤️' : '🤍'}
+                        </button>
+                        <img src="${srcImagen}" alt="${prod.nombre}" loading="lazy">
+                    </div>
+                    <div class="product-body">
+                        <span class="product-category">${prod.categoria}</span>
+                        <h3 class="product-title">${prod.nombre}</h3>
+                        <p class="product-skin">Para: ${prod.tipoPiel}</p>
+                        <p class="product-actives">Activos: ${prod.activos}</p>
+                    </div>
+                    <div class="product-footer">
+                        <span class="product-price">$${prod.precio.toFixed(2)}</span>
+                        <div class="product-actions">
+                            <a href="DetalleProducto.html?id=${prod.id}" class="btn-detail">Ver</a>
+                            <button type="button" class="btn-cart" onclick="controladorMujer.agregarCarrito(${prod.id})">
+                                🛒 Añadir
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    toggleFavorito(id) {
+        const producto = this.obtenerProductosMujer().find(p => p.id === Number(id));
+        if (!producto) return;
+
+        const favoritos = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS);
+        const indice = favoritos.findIndex(fav => Number(fav.id) === Number(id));
+
+        if (indice !== -1) {
+            favoritos.splice(indice, 1);
+        } else {
+            favoritos.push(producto.toJSON());
+        }
+
+        AlmacenamientoSkiniverse.guardarLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS, favoritos);
+        this.actualizarContadores();
+        this.renderizarCatalogo();
+    }
+
+    agregarCarrito(id) {
+        const producto = this.obtenerProductosMujer().find(p => p.id === Number(id));
+        if (!producto) return;
+
+        const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        carrito.push(producto.toJSON());
+        AlmacenamientoSkiniverse.guardarLista(AlmacenamientoSkiniverse.CLAVES.CARRITO, carrito);
+
+        this.actualizarContadores();
+        alert(`¡"${producto.nombre}" fue añadido al carrito con éxito!`);
+    }
+
+    actualizarContadores() {
+        const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        const favoritos = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS);
+
+        const cartCount = document.getElementById('cartCount');
+        const favCount = document.getElementById('favCount');
+
+        if (cartCount) cartCount.textContent = carrito.length;
+        if (favCount) favCount.textContent = favoritos.length;
+    }
+
+    abrirFavoritos() {
+        const lista = document.getElementById('listaFavoritos');
+        const favoritos = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS);
+
+        if (favoritos.length === 0) {
+            lista.innerHTML = `<p class="modal-vacio">No tienes productos en favoritos.</p>`;
+        } else {
+            lista.innerHTML = favoritos.map((item, index) => `
+                <div class="modal-item">
+                    <div>
+                        <strong>${item.nombre}</strong>
+                        <span>$${Number(item.precio).toFixed(2)}</span>
+                    </div>
+                    <button type="button" class="btn-quitar" onclick="controladorMujer.eliminarDeFavoritos(${index})">
+                        🗑️ Quitar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('modalFavoritos').style.display = 'flex';
+    }
+
+    eliminarDeFavoritos(index) {
+        const favoritos = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS);
+        favoritos.splice(index, 1);
+        AlmacenamientoSkiniverse.guardarLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS, favoritos);
+        this.actualizarContadores();
+        this.renderizarCatalogo();
+        this.abrirFavoritos();
+    }
+
+    abrirCarrito() {
+        const lista = document.getElementById('listaCarrito');
+        const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        let total = 0;
+
+        if (carrito.length === 0) {
+            lista.innerHTML = `<p class="modal-vacio">Tu carrito está vacío.</p>`;
+        } else {
+            lista.innerHTML = carrito.map((item, index) => {
+                total += Number(item.precio);
+                return `
+                    <div class="modal-item">
+                        <div>
+                            <strong>${item.nombre}</strong>
+                            <span>$${Number(item.precio).toFixed(2)}</span>
+                        </div>
+                        <button type="button" class="btn-quitar" onclick="controladorMujer.eliminarDelCarrito(${index})">
+                            🗑️ Eliminar
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('cartTotal').textContent = total.toFixed(2);
+        document.getElementById('modalCarrito').style.display = 'flex';
+    }
+
+    eliminarDelCarrito(index) {
+        const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        carrito.splice(index, 1);
+        AlmacenamientoSkiniverse.guardarLista(AlmacenamientoSkiniverse.CLAVES.CARRITO, carrito);
+        this.actualizarContadores();
+        this.abrirCarrito();
+    }
+
+    abrirCheckout() {
+        const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        if (carrito.length === 0) {
+            alert('Tu carrito está vacío.');
+            return;
+        }
+        this.cerrarModal('modalCarrito');
+        document.getElementById('modalCheckout').style.display = 'flex';
+    }
+
+    procesarPago(event) {
+        event.preventDefault();
+        alert('¡Pago procesado con éxito! Gracias por tu compra en Skiniverse.');
+        localStorage.removeItem(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        this.actualizarContadores();
+        this.cerrarModal('modalCheckout');
+        event.target.reset();
+    }
+
+    cerrarModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.style.display = 'none';
+    }
+
+    configurarCierreModalesExterno() {
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.style.display = 'none';
+                }
+            });
+        });
+    }
+}
+
+const catalogoMujerDatos = [
+    {
+        id: 201,
+        nombre: 'Sérum Iluminador Vitamina C & Ferúlico',
+        categoria: 'Sérums',
+        genero: 'mujer',
+        tipoPiel: 'Todo tipo de piel / Apagada',
+        activos: 'Vitamina C 15%, ácido ferúlico y flor de cerezo',
+        precio: 46.00,
+        stock: 22,
+        imagen: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+        id: 202,
+        nombre: 'Gel Limpiador Suave de Camomila',
+        categoria: 'Limpiadores',
+        genero: 'mujer',
+        tipoPiel: 'Sensible / Seca',
+        activos: 'Manzanilla, avena coloidal y glicerina',
+        precio: 33.00,
+        stock: 30,
+        imagen: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+        id: 203,
+        nombre: 'Crema Hidratante Barrera Rosa Mosqueta',
+        categoria: 'Hidratantes',
+        genero: 'mujer',
+        tipoPiel: 'Normal / Seca',
+        activos: 'Rosa mosqueta, ceramidas y escualano',
+        precio: 44.00,
+        stock: 16,
+        imagen: 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+        id: 204,
+        nombre: 'Bruma Protectora Solar SPF 50+ Acabado Satinado',
+        categoria: 'Protección Solar',
+        genero: 'mujer',
+        tipoPiel: 'Todo tipo de piel',
+        activos: 'Filtros solares avanzados, agua termal y niacinamida',
+        precio: 49.00,
+        stock: 24,
+        imagen: 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=600&q=80'
+    }
+];
+
+const controladorMujer = new CatalogoMujerController(catalogoMujerDatos);
+
+document.addEventListener('DOMContentLoaded', () => {
+    controladorMujer.inicializar();
+});

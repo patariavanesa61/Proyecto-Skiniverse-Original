@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skiniverse - Catálogo Hombre</title>
+    <link rel="stylesheet" href="../assets/CSS/EstiloCatalogoHombre.css">
+</head>
+
+<body>
+    <!-- Barra de Navegación -->
+    <header class="navbar-hombre">
+        <div class="logo">
+            <a href="PaginaPrincipal.html"><span class="logo-icon">💧</span> Skiniverse</a>
+        </div>
+
+        <nav class="nav-acciones">
+            <a href="PaginaPrincipal.html" class="nav-link">Inicio</a>
+            <button type="button" class="btn-icono" onclick="abrirFavoritos()">
+                ❤️ Favoritos (<span id="favCount">0</span>)
+            </button>
+            <button type="button" class="btn-icono btn-carrito" onclick="abrirCarrito()">
+                🛒 Carrito (<span id="cartCount">0</span>)
+            </button>
+        </nav>
+    </header>
+
+    <!-- Banner Principal de la Vista Hombre -->
+    <section class="hero-hombre">
+        <span class="badge-hombre">💙 Línea Masculina</span>
+        <h1>Catálogo para Hombre</h1>
+        <p>Fórmulas diseñadas para limpieza profunda, control de brillo, cuidado post-afeitado e hidratación diaria.</p>
+    </section>
+
+    <!-- Contenedor Principal del Catálogo -->
+    <main class="contenedor-hombre">
+        <!-- Barra de Filtros -->
+        <div class="barra-filtros">
+            <button type="button" id="btnTodosHombre" class="filtro-btn active" onclick="seleccionarTodosHombre()">
+                Todos los productos
+            </button>
+
+            <select id="selectCategoriaHombre" class="select-categoria-hombre" onchange="seleccionarCategoriaHombre()" aria-label="Filtrar por categoría">
+                <option value="" disabled selected>Filtrar por categoría</option>
+            </select>
+        </div>
+
+        <!-- Cuadrícula de Productos (cada tarjeta lleva su imagen aquí en el HTML) -->
+        <section id="gridHombre" class="grid-productos-hombre">
+            <article class="product-card" data-id="101" data-categoria="Limpiadores">
+                <div class="product-img-box">
+                    <button type="button" class="fav-btn" onclick="toggleFavorito(101)">🤍</button>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaEotLk_r_o-HjcdAspW__FNnuLxeCFoHoIe2fZ3jDXQ&s=10" alt="Gel Limpiador Control Grasa">
+                </div>
+                <div class="product-body">
+                    <span class="product-category">Limpiadores</span>
+                    <h3 class="product-title">Gel Limpiador Control Grasa</h3>
+                    <p class="product-skin">Para: Grasa / Mixta</p>
+                </div>
+                <div class="product-footer">
+                    <span class="product-price">$34.00</span>
+                    <div>
+                        <a href="DetalleProducto.html?id=101" class="btn-detail">Ver</a>
+                        <button type="button" class="btn-cart" onclick="agregarCarrito(101)">🛒 Añadir</button>
+                    </div>
+                </div>
+            </article>
+
+            <article class="product-card" data-id="102" data-categoria="Post-Afeitado">
+                <div class="product-img-box">
+                    <button type="button" class="fav-btn" onclick="toggleFavorito(102)">🤍</button>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyvUVCtcifWk-77I_rxIElanAonJE8RZk-qS7i12UWwQ&s" alt="Bálsamo Calmante Post-Afeitado">
+                </div>
+                <div class="product-body">
+                    <span class="product-category">Post-Afeitado</span>
+                    <h3 class="product-title">Bálsamo Calmante Post-Afeitado</h3>
+                    <p class="product-skin">Para: Todo tipo de piel</p>
+                </div>
+                <div class="product-footer">
+                    <span class="product-price">$39.00</span>
+                    <div>
+                        <a href="DetalleProducto.html?id=102" class="btn-detail">Ver</a>
+                        <button type="button" class="btn-cart" onclick="agregarCarrito(102)">🛒 Añadir</button>
+                    </div>
+                </div>
+            </article>
+
+            <article class="product-card" data-id="103" data-categoria="Hidratantes">
+                <div class="product-img-box">
+                    <button type="button" class="fav-btn" onclick="toggleFavorito(103)">🤍</button>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSj2K_d6EnJguC8lkFb-dVliAVkTt59rOC_mFeEaus9aw&s=10" alt="Crema Hidratante Toque Mate">
+                </div>
+                <div class="product-body">
+                    <span class="product-category">Hidratantes</span>
+                    <h3 class="product-title">Crema Hidratante Toque Mate</h3>
+                    <p class="product-skin">Para: Normal / Grasa</p>
+                </div>
+                <div class="product-footer">
+                    <span class="product-price">$42.00</span>
+                    <div>
+                        <a href="DetalleProducto.html?id=103" class="btn-detail">Ver</a>
+                        <button type="button" class="btn-cart" onclick="agregarCarrito(103)">🛒 Añadir</button>
+                    </div>
+                </div>
+            </article>
+
+            <article class="product-card" data-id="104" data-categoria="Protección Solar">
+                <div class="product-img-box">
+                    <button type="button" class="fav-btn" onclick="toggleFavorito(104)">🤍</button>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlP5p6bEVPHhm3GSNkNXPaS89mosS67Suei0kt6whMXQ&s" alt="Protector Solar Fluido Invisible SPF 50+">
+                </div>
+                <div class="product-body">
+                    <span class="product-category">Protección Solar</span>
+                    <h3 class="product-title">Protector Solar Fluido Invisible SPF 50+</h3>
+                    <p class="product-skin">Para: Todo tipo de piel</p>
+                </div>
+                <div class="product-footer">
+                    <span class="product-price">$48.00</span>
+                    <div>
+                        <a href="DetalleProducto.html?id=104" class="btn-detail">Ver</a>
+                        <button type="button" class="btn-cart" onclick="agregarCarrito(104)">🛒 Añadir</button>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- Modal Favoritos -->
+    <div id="modalFavoritos" class="modal-overlay" style="display: none;">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <h3>Mis Favoritos</h3>
+                <button type="button" class="btn-cerrar" onclick="cerrarModal('modalFavoritos')">✕</button>
+            </div>
+            <div id="listaFavoritos" class="modal-cuerpo"></div>
+        </div>
+    </div>
+
+    <!-- Modal Carrito -->
+    <div id="modalCarrito" class="modal-overlay" style="display: none;">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <h3>Mi Carrito</h3>
+                <button type="button" class="btn-cerrar" onclick="cerrarModal('modalCarrito')">✕</button>
+            </div>
+            <div id="listaCarrito" class="modal-cuerpo"></div>
+            <div class="modal-footer">
+                <strong>Total: $<span id="cartTotal">0.00</span></strong>
+                <button type="button" class="btn-checkout" onclick="abrirCheckout()">Finalizar compra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Checkout -->
+    <div id="modalCheckout" class="modal-overlay" style="display: none;">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <h3>Finalizar Compra</h3>
+                <button type="button" class="btn-cerrar" onclick="cerrarModal('modalCheckout')">✕</button>
+            </div>
+            <form onsubmit="procesarPago(event)" class="form-checkout">
+                <label>
+                    Nombre completo
+                    <input type="text" required placeholder="Tu nombre completo">
+                </label>
+                <label>
+                    Dirección de envío
+                    <input type="text" required placeholder="Calle / Carrera y ciudad">
+                </label>
+                <button type="submit" class="btn-checkout">Confirmar pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Skiniverse - Línea de Hombre.</p>
+    </footer>
+
+    <script src="../Controlador/Hombre.js"></script>
+</body>
+
+</html>

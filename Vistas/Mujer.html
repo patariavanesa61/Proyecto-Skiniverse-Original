@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skiniverse - Catálogo Mujer</title>
+    <link rel="stylesheet" href="../assets/CSS/EstiloCatalogoMujer.css">
+</head>
+
+<body>
+    <!-- Barra de Navegación -->
+    <header class="navbar-mujer">
+        <div class="logo">
+            <a href="PaginaPrincipal.html"><span class="logo-icon">✨</span> Skiniverse</a>
+        </div>
+
+        <nav class="nav-acciones">
+            <a href="PaginaPrincipal.html" class="nav-link">Inicio</a>
+            <button type="button" class="btn-icono" onclick="controladorMujer.abrirFavoritos()">
+                ❤️ Favoritos (<span id="favCount">0</span>)
+            </button>
+            <button type="button" class="btn-icono btn-carrito" onclick="controladorMujer.abrirCarrito()">
+                🛒 Carrito (<span id="cartCount">0</span>)
+            </button>
+        </nav>
+    </header>
+
+    <!-- Banner Principal de la Vista Mujer -->
+    <section class="hero-mujer">
+        <span class="badge-mujer">🌸 Línea Femenina & Botánica</span>
+        <h1>🩷Linea Femenina</h1>
+        <p>Fórmulas delicadas diseñadas para luminosidad, barrera cutánea, hidratación profunda y protección diaria.</p>
+    </section>
+
+    <!-- Contenedor Principal del Catálogo -->
+    <main class="contenedor-mujer">
+        <!-- Barra de Filtros -->
+        <div class="barra-filtros">
+            <button type="button" id="btnTodosMujer" class="filtro-btn active" onclick="controladorMujer.seleccionarTodos()">
+                Todos los productos
+            </button>
+
+            <select id="selectCategoriaMujer" class="select-categoria-mujer" onchange="controladorMujer.seleccionarCategoria()" aria-label="Filtrar por categoría">
+                <option value="" disabled selected>Filtrar por categoría</option>
+            </select>
+        </div>
+
+        <!-- Cuadrícula de Productos (renderizada dinámicamente con POO) -->
+        <section id="gridMujer" class="grid-productos-mujer"></section>
+    </main>
+
+    <!-- Modal Favoritos -->
+    <div id="modalFavoritos" class="modal-overlay" style="display: none;">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <h3>Mis Favoritos</h3>
+                <button type="button" class="btn-cerrar" onclick="controladorMujer.cerrarModal('modalFavoritos')">✕</button>
+            </div>
+            <div id="listaFavoritos" class="modal-cuerpo"></div>
+        </div>
+    </div>
+
+    <!-- Modal Carrito -->
+    <div id="modalCarrito" class="modal-overlay" style="display: none;">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <h3>Mi Carrito</h3>
+                <button type="button" class="btn-cerrar" onclick="controladorMujer.cerrarModal('modalCarrito')">✕</button>
+            </div>
+            <div id="listaCarrito" class="modal-cuerpo"></div>
+            <div class="modal-footer">
+                <strong>Total: $<span id="cartTotal">0.00</span></strong>
+                <button type="button" class="btn-checkout" onclick="controladorMujer.abrirCheckout()">Finalizar compra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Checkout -->
+    <div id="modalCheckout" class="modal-overlay" style="display: none;">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <h3>Finalizar Compra</h3>
+                <button type="button" class="btn-cerrar" onclick="controladorMujer.cerrarModal('modalCheckout')">✕</button>
+            </div>
+            <form onsubmit="controladorMujer.procesarPago(event)" class="form-checkout">
+                <label>
+                    Nombre completo
+                    <input type="text" required placeholder="Tu nombre completo">
+                </label>
+                <label>
+                    Dirección de envío
+                    <input type="text" required placeholder="Calle / Carrera y ciudad">
+                </label>
+                <button type="submit" class="btn-checkout">Confirmar pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Skiniverse - Línea de Mujer.</p>
+    </footer>
+
+    <script src="../Controlador/Mujer.js"></script>
+</body>
+
+</html>
