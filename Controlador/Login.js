@@ -124,9 +124,9 @@ class Login {
     #sesion;
     #google;
     #endpointLogin;
-    #rutaCatalogoHombre;
-    #rutaCatalogoMujer;
-    #modalGenero;
+    #rutaSeleccionCatalogo;
+    #rutaHombre;
+    #rutaMujer;
     #btnHombre;
     #btnMujer;
     #sesionPendiente;
@@ -138,23 +138,23 @@ class Login {
         passwordId = "Password",
         btnGoogleId = "btnGoogleLogin",
         mensajeId = "mensajeEstado",
-        modalGeneroId = "modalGeneroCatalogo",
         tarjetaHombreId = "tarjetaHombre",
         tarjetaMujerId = "tarjetaMujer",
-        rutaCatalogoHombre = "./CatalogoHombre.html",
-        rutaCatalogoMujer = "./CatalogoMujer.html",
+        rutaSeleccionCatalogo = "./SeleccionCatalogo.html",
+        rutaHombre = "./Hombre.html",
+        rutaMujer = "./Mujer.html",
         endpointLogin = "../Modelo/LoginUsuario.php"
     } = {}) {
         this.#form = document.getElementById(formId);
         this.#inputEmail = document.getElementById(emailId);
         this.#inputPassword = document.getElementById(passwordId);
         this.#mensaje = document.getElementById(mensajeId);
-        this.#modalGenero = document.getElementById(modalGeneroId);
         this.#btnHombre = document.getElementById(tarjetaHombreId);
         this.#btnMujer = document.getElementById(tarjetaMujerId);
         this.#sesion = new SesionSkiniverse();
-        this.#rutaCatalogoHombre = rutaCatalogoHombre;
-        this.#rutaCatalogoMujer = rutaCatalogoMujer;
+        this.#rutaSeleccionCatalogo = rutaSeleccionCatalogo;
+        this.#rutaHombre = rutaHombre;
+        this.#rutaMujer = rutaMujer;
         this.#endpointLogin = endpointLogin;
         this.#sesionPendiente = null;
 
@@ -162,7 +162,7 @@ class Login {
             clientId: clientIdGoogle,
             contenedorId: btnGoogleId,
             onCuentaGoogleValida: (cuentaGoogle) => {
-                this.#abrirSelectorCatalogo({
+                this.#completarIngreso({
                     ...cuentaGoogle,
                     mensajeBienvenida: "¡Bienvenid@ a Skiniverse!"
                 });
@@ -179,25 +179,20 @@ class Login {
         this.#form.addEventListener("reset", () => this.#mostrarMensaje(""));
 
         this.#btnHombre?.addEventListener("click", () => {
-            this.#confirmarCatalogo("hombre", this.#rutaCatalogoHombre);
+            this.#confirmarCatalogo("hombre", this.#rutaHombre);
         });
 
         this.#btnMujer?.addEventListener("click", () => {
-            this.#confirmarCatalogo("mujer", this.#rutaCatalogoMujer);
+            this.#confirmarCatalogo("mujer", this.#rutaMujer);
         });
     }
 
-    #abrirSelectorCatalogo(datosSesion) {
+    #completarIngreso(datosSesion) {
         this.#sesionPendiente = datosSesion;
+        this.#sesion.guardar(datosSesion);
         this.#mostrarMensaje(datosSesion.mensajeBienvenida || "¡Bienvenid@ a Skiniverse!", "exito");
 
-        if (this.#modalGenero) {
-            this.#modalGenero.style.display = "flex";
-            this.#modalGenero.setAttribute("aria-hidden", "false");
-        } else {
-            this.#sesion.guardar(datosSesion);
-            window.location.href = this.#rutaCatalogoMujer;
-        }
+        window.location.href = this.#rutaSeleccionCatalogo;
     }
 
     #confirmarCatalogo(genero, rutaDestino) {
@@ -266,7 +261,7 @@ class Login {
             }
 
             const usuario = data.usuario || {};
-            this.#abrirSelectorCatalogo({
+            this.#completarIngreso({
                 id: usuario.id ?? null,
                 nombre: usuario.nombre || validacion.email.split("@")[0],
                 email: usuario.email || validacion.email,
@@ -289,29 +284,10 @@ class Login {
 document.addEventListener("DOMContentLoaded", () => {
     const login = new Login({
         clientIdGoogle: "954896025303-bj9atg3e6d5qrpjpe5ig702b9t2rou7m.apps.googleusercontent.com",
-        rutaCatalogoHombre: "./CatalogoHombre.html",
-        rutaCatalogoMujer: "./CatalogoMujer.html",
+        rutaSeleccionCatalogo: "./SeleccionCatalogo.html",
+        rutaHombre: "./Hombre.html",
+        rutaMujer: "./Mujer.html",
         endpointLogin: "../Modelo/LoginUsuario.php"
     });
     login.iniciar();
 });
-<div id="modalGeneroCatalogo" class="modal-genero" style="display: none;" aria-hidden="true">
-    <div class="modal-genero__contenido">
-        <h3>¡Bienvenid@ a Skiniverse!</h3>
-        <p class="modal-genero__subtitulo">Elige el catálogo que deseas explorar:</p>
-
-        <div class="tarjetas-genero">
-            <button type="button" id="tarjetaHombre" class="tarjeta-genero tarjeta-genero--hombre" data-genero="hombre">
-                <span class="tarjeta-genero__badge">Catálogo</span>
-                <span class="tarjeta-genero__titulo">Hombre</span>
-                <span class="tarjeta-genero__desc">Ir al catálogo de hombre</span>
-            </button>
-
-            <button type="button" id="tarjetaMujer" class="tarjeta-genero tarjeta-genero--mujer" data-genero="mujer">
-                <span class="tarjeta-genero__badge">Catálogo</span>
-                <span class="tarjeta-genero__titulo">Mujer</span>
-                <span class="tarjeta-genero__desc">Ir al catálogo de mujer</span>
-            </button>
-        </div>
-    </div>
-</div>
