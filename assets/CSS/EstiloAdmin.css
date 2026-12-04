@@ -384,12 +384,32 @@ body {
     color: #64748b;
 }
 
+.card-total { background: linear-gradient(135deg, #F3EEFF 65%, #e9bfec 100%); }
+.card-total .stat-icon { background: #ede4ff; color: #5b3fa6; }
+.trend-total { color: #10b981; }
+
+.card-completados { background: linear-gradient(135deg, #FFF0F5 65%, #dccdff 100%); }
+.card-completados .stat-icon { background: #D8C7FF; color: #16a34a; }
+.trend-completados { color: #10b981; }
+
+.card-proceso { background: linear-gradient(135deg, #FFF7E6 65%, #eed9c1 100%); }
+.card-proceso .stat-icon { background: #fef3c7; color: #d97706; }
+.trend-proceso { color: #d97706; }
+
+.card-cancelados { background: linear-gradient(135deg, #d8f0fa 65%, #c8dafc 100%); }
+.card-cancelados .stat-icon { background: #ffe4e6; color: #e11d48; }
+.trend-cancelados { color: #e11d48; }
+
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 .preview-box img {
     width: 48px;
     height: 48px;
     object-fit: cover;
     border-radius: 8px;
-}
+
 
 .modal-actions {
     display: flex;
