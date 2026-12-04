@@ -70,6 +70,19 @@ document.addEventListener("DOMContentLoaded", () => {
         if (statCompletados) statCompletados.textContent = stats.completados ?? 0;
     }
 
+    function botonVerDetalle(pedido) {
+        return `
+            <button type="button" class="btn-ver-detalle btn-ver-pedido"
+                data-id="${pedido.IdPedido}"
+                data-usuario="${pedido.IdUsuario}"
+                data-fecha="${pedido.FechaPedido}"
+                data-total="${pedido.Total}"
+                data-estado="${pedido.Estado}">
+                Ver detalle
+            </button>
+        `;
+    }
+
     function renderizarTabla(pedidos, vista) {
         if (!tbody) return;
 
@@ -93,26 +106,10 @@ document.addEventListener("DOMContentLoaded", () => {
                             <option value="Completado" ${pedido.Estado === "Completado" ? "selected" : ""}>Completado</option>
                             <option value="Cancelado" ${pedido.Estado === "Cancelado" ? "selected" : ""}>Cancelado</option>
                         </select>
-                        <button type="button" class="btn btn-outline-primary btn-sm btn-ver-pedido"
-                            data-id="${pedido.IdPedido}"
-                            data-usuario="${pedido.IdUsuario}"
-                            data-fecha="${pedido.FechaPedido}"
-                            data-total="${pedido.Total}"
-                            data-estado="${pedido.Estado}">
-                            Ver
-                        </button>
+                        ${botonVerDetalle(pedido)}
                     </div>
                   `
-                : `
-                    <button type="button" class="btn btn-outline-primary btn-sm btn-ver-pedido"
-                        data-id="${pedido.IdPedido}"
-                        data-usuario="${pedido.IdUsuario}"
-                        data-fecha="${pedido.FechaPedido}"
-                        data-total="${pedido.Total}"
-                        data-estado="${pedido.Estado}">
-                        Ver detalle
-                    </button>
-                  `;
+                : botonVerDetalle(pedido);
 
             return `
                 <tr>

@@ -1,108 +1,118 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
-ini_set('display_errors', 0);
-error_reporting(E_ALL);
-
-require_once __DIR__ . '/../config/Conexion.php';
-
-if (!isset($pdo) || !($pdo instanceof PDO)) {
-    http_response_code(500);
-    echo json_encode([
-        'ok' => false,
-        'mensaje' => 'No se encontró la conexión $pdo en config/Conexion.php.'
-    ]);
-    exit;
-}
-
-$accion = $_GET['accion'] ?? $_POST['accion'] ?? 'listar';
-$vista  = 'admin'; // Panel principal de administrador
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 try {
-    if ($accion === 'listar') {
-        $buscar = trim($_GET['buscar'] ?? '');
-        $estado = trim($_GET['estado'] ?? 'Todos');
+    $host = "127.0.0.1";
+    $user = "root";
+    $pass = "";
+    $db   = "skiniverse";
 
-        $sql = "SELECT IdPedido, IdUsuario, Total, Estado, FechaPedido
-                FROM pedidos
-                WHERE 1=1";
-        $params = [];
+    $conn = new mysqli($host, $user, $pass, $db);
+    $conn->set_charset("utf8mb4");
 
-        if ($buscar !== '') {
-            $sql .= " AND (CAST(IdPedido AS CHAR) LIKE :buscar OR CAST(IdUsuario AS CHAR) LIKE :buscar)";
-            $params[':buscar'] = '%' . $buscar . '%';
+    $accion = $_GET['accion'] ?? $_POST['accion'] ?? 'listar';
+    $buscar = trim($_GET['buscar'] ?? $_POST['buscar'] ?? '');
+    $estado = trim($_GET['estado'] ?? $_POST['estado'] ?? '');
+
+    if ($accion === 'actualizar_estado' || $accion === 'cambiar_estado') {
+        $input = json_decode(file_get_contents("php://input"), true);
+        if (!is_array($input)) {
+            $input = $_POST;
         }
+        $idPedido    = intval($input['idPedido'] ?? $input['IdPedido'] ?? 0);
+        $nuevoEstado = trim($input['estado'] ?? $input['Estado'] ?? '');
 
-        if ($estado !== '' && $estado !== 'Todos') {
-            $sql .= " AND Estado = :estado";
-            $params[':estado'] = $estado;
-        }
-
-        $sql .= " ORDER BY FechaPedido DESC, IdPedido DESC";
-
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($params);
-        $pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        $sqlStats = "SELECT
-                        COUNT(*) AS totalPedidos,
-                        COALESCE(SUM(Total), 0) AS montoTotal,
-                        SUM(CASE WHEN Estado = 'Completado' THEN 1 ELSE 0 END) AS completados,
-                        SUM(CASE WHEN Estado IN ('En proceso', 'Pendiente') THEN 1 ELSE 0 END) AS enProceso,
-                        SUM(CASE WHEN Estado = 'Cancelado' THEN 1 ELSE 0 END) AS cancelados
-                     FROM pedidos";
-
-        $stmtStats = $pdo->query($sqlStats);
-        $stats = $stmtStats->fetch(PDO::FETCH_ASSOC) ?: [
-            'totalPedidos' => 0,
-            'montoTotal' => 0,
-            'completados' => 0,
-            'enProceso' => 0,
-            'cancelados' => 0
-        ];
-
-        echo json_encode([
-            'ok' => true,
-            'vista' => $vista,
-            'pedidos' => $pedidos,
-            'stats' => $stats
-        ]);
-        exit;
-    }
-
-    if ($accion === 'actualizarEstado') {
-        $idPedido = isset($_POST['idPedido']) ? (int)$_POST['idPedido'] : 0;
-        $nuevoEstado = trim($_POST['estado'] ?? '');
-        $estadosPermitidos = ['Pendiente', 'En proceso', 'Completado', 'Cancelado'];
-
-        if ($idPedido <= 0 || !in_array($nuevoEstado, $estadosPermitidos, true)) {
+        if ($idPedido <= 0 || $nuevoEstado === '') {
+            http_response_code(400);
             echo json_encode([
-                'ok' => false,
-                'mensaje' => 'Datos inválidos para actualizar el estado.'
+                "ok" => false,
+                "error" => "Datos incompletos para actualizar el estado",
+                "mensaje" => "Datos incompletos para actualizar el estado"
             ]);
             exit;
         }
 
-        $stmt = $pdo->prepare("UPDATE pedidos SET Estado = :estado WHERE IdPedido = :idPedido");
-        $stmt->execute([
-            ':estado' => $nuevoEstado,
-            ':idPedido' => $idPedido
-        ]);
+        $stmtUpd = $conn->prepare("UPDATE `pedidos` SET `Estado` = ? WHERE `IdPedido` = ?");
+        $stmtUpd->bind_param("si", $nuevoEstado, $idPedido);
+        $stmtUpd->execute();
+        $stmtUpd->close();
+        $conn->close();
 
         echo json_encode([
-            'ok' => true,
-            'mensaje' => 'Estado actualizado correctamente.'
+            "ok" => true,
+            "idPedido" => $idPedido,
+            "estado" => $nuevoEstado
         ]);
         exit;
     }
 
+    $sql = "SELECT
+                p.`IdPedido`,
+                p.`IdPedido` AS `idPedido`,
+                p.`IdUsuario`,
+                p.`IdUsuario` AS `idUsuario`,
+                COALESCE(u.`Correo`, 'Cliente') AS `Cliente`,
+                COALESCE(u.`Correo`, 'Cliente') AS `cliente`,
+                p.`Total`,
+                p.`Total` AS `total`,
+                p.`DireccionEntrega`,
+                p.`DireccionEntrega` AS `direccionEntrega`,
+                p.`Estado`,
+                p.`Estado` AS `estado`,
+                p.`FechaPedido`,
+                p.`FechaPedido` AS `fechaPedido`
+            FROM `pedidos` p
+            LEFT JOIN `usuarios` u ON u.`idUsuario` = p.`IdUsuario`
+            WHERE 1=1";
+
+    $types  = "";
+    $params = [];
+
+    if ($estado !== '' && strtolower($estado) !== 'todos' && strtolower($estado) !== 'todos los estados') {
+        $sql .= " AND p.`Estado` = ?";
+        $types .= "s";
+        $params[] = $estado;
+    }
+
+    if ($buscar !== '') {
+        $sql .= " AND (CAST(p.`IdPedido` AS CHAR) LIKE ? OR COALESCE(u.`Correo`, '') LIKE ? OR COALESCE(p.`DireccionEntrega`, '') LIKE ?)";
+        $types .= "sss";
+        $like = "%" . $buscar . "%";
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    $sql .= " ORDER BY p.`IdPedido` DESC";
+
+    $stmt = $conn->prepare($sql);
+    if (!empty($params)) {
+        $stmt->bind_param($types, ...$params);
+    }
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    $pedidos = [];
+    while ($row = $result->fetch_assoc()) {
+        $pedidos[] = $row;
+    }
+
+    $stmt->close();
+    $conn->close();
+
     echo json_encode([
-        'ok' => false,
-        'mensaje' => 'Acción no reconocida.'
+        "ok" => true,
+        "total" => count($pedidos),
+        "totalPedidos" => count($pedidos),
+        "pedidos" => $pedidos,
+        "data" => $pedidos
     ]);
 } catch (Throwable $e) {
     http_response_code(500);
     echo json_encode([
-        'ok' => false,
-        'mensaje' => 'Error en base de datos: ' . $e->getMessage()
+        "ok" => false,
+        "error" => "Error en servidor/BD: " . $e->getMessage(),
+        "mensaje" => "Error en servidor/BD: " . $e->getMessage()
     ]);
 }

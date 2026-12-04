@@ -1,109 +1,85 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-try {
-    $host = "127.0.0.1";
-    $user = "root";
-    $pass = "";
-    $db   = "skiniverse";
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(["ok" => false, "error" => "Método no permitido"]);
+    exit;
+}
 
-    $conn = new mysqli($host, $user, $pass, $db);
-    $conn->set_charset("utf8mb4");
+$input = json_decode(file_get_contents("php://input"), true);
+if (!is_array($input)) {
+    $input = $_POST;
+}
 
-    $accion = $_GET['accion'] ?? $_POST['accion'] ?? 'listar';
-    $buscar = trim($_GET['buscar'] ?? $_POST['buscar'] ?? '');
-    $estado = trim($_GET['estado'] ?? $_POST['estado'] ?? '');
+$direccion = trim($input['direccionEntrega'] ?? '');
+$total = floatval($input['total'] ?? 0);
+$idUsuario = intval($input['idUsuario'] ?? 0);
 
-    if ($accion === 'actualizar_estado' || $accion === 'cambiar_estado') {
-        $input = json_decode(file_get_contents("php://input"), true);
-        if (!is_array($input)) {
-            $input = $_POST;
-        }
-        $idPedido = intval($input['idPedido'] ?? $input['IdPedido'] ?? 0);
-        $nuevoEstado = trim($input['estado'] ?? $input['Estado'] ?? '');
+if ($direccion === '' || $total <= 0) {
+    http_response_code(400);
+    echo json_encode(["ok" => false, "error" => "Falta la dirección de entrega o el total es inválido"]);
+    exit;
+}
 
-        if ($idPedido <= 0 || $nuevoEstado === '') {
-            http_response_code(400);
-            echo json_encode(["ok" => false, "error" => "Datos incompletos para actualizar el estado"]);
+$host = "127.0.0.1";
+$user = "root";
+$pass = "";
+$db   = "skiniverse";
+
+$conn = new mysqli($host, $user, $pass, $db);
+if ($conn->connect_error) {
+    http_response_code(500);
+    echo json_encode(["ok" => false, "error" => "Error de conexión a MySQL"]);
+    exit;
+}
+$conn->set_charset("utf8mb4");
+
+// Si no se envía idUsuario, toma el primero existente en usuarios; si no hay ninguno, crea uno básico
+if ($idUsuario <= 0) {
+    $resUser = $conn->query("SELECT `idUsuario` FROM `usuarios` ORDER BY `idUsuario` ASC LIMIT 1");
+    if ($resUser && $rowUser = $resUser->fetch_assoc()) {
+        $idUsuario = intval($rowUser['idUsuario']);
+    } else {
+        $correoDemo = "cliente.demo@skiniverse.local";
+        $claveDemo = password_hash("123456", PASSWORD_DEFAULT);
+        $stmtUser = $conn->prepare("INSERT INTO `usuarios` (`Correo`, `Contraseña`, `Rol`, `FechaDeRegistro`) VALUES (?, ?, 'Cliente', NOW())");
+        $stmtUser->bind_param("ss", $correoDemo, $claveDemo);
+        if (!$stmtUser->execute()) {
+            http_response_code(500);
+            echo json_encode(["ok" => false, "error" => "No se pudo crear usuario de prueba: " . $stmtUser->error]);
+            $stmtUser->close();
+            $conn->close();
             exit;
         }
-
-        $stmtUpd = $conn->prepare("UPDATE `pedidos` SET `Estado` = ? WHERE `IdPedido` = ?");
-        $stmtUpd->bind_param("si", $nuevoEstado, $idPedido);
-        $stmtUpd->execute();
-        $stmtUpd->close();
-        $conn->close();
-
-        echo json_encode(["ok" => true, "idPedido" => $idPedido, "estado" => $nuevoEstado]);
-        exit;
+        $idUsuario = $conn->insert_id;
+        $stmtUser->close();
     }
+}
 
-    $sql = "SELECT
-                p.`IdPedido`,
-                p.`IdPedido` AS `idPedido`,
-                p.`IdUsuario`,
-                p.`IdUsuario` AS `idUsuario`,
-                u.`Correo` AS `Cliente`,
-                u.`Correo` AS `cliente`,
-                p.`Total`,
-                p.`Total` AS `total`,
-                p.`DireccionEntrega`,
-                p.`DireccionEntrega` AS `direccionEntrega`,
-                p.`Estado`,
-                p.`Estado` AS `estado`,
-                p.`FechaPedido`,
-                p.`FechaPedido` AS `fechaPedido`
-            FROM `pedidos` p
-            LEFT JOIN `usuarios` u ON u.`idUsuario` = p.`IdUsuario`
-            WHERE 1=1";
-
-    $types = "";
-    $params = [];
-
-    if ($estado !== '' && strtolower($estado) !== 'todos' && strtolower($estado) !== 'todos los estados') {
-        $sql .= " AND p.`Estado` = ?";
-        $types .= "s";
-        $params[] = $estado;
-    }
-
-    if ($buscar !== '') {
-        $sql .= " AND (CAST(p.`IdPedido` AS CHAR) LIKE ? OR COALESCE(u.`Correo`, '') LIKE ? OR COALESCE(p.`DireccionEntrega`, '') LIKE ?)";
-        $types .= "sss";
-        $like = "%" . $buscar . "%";
-        $params[] = $like;
-        $params[] = $like;
-        $params[] = $like;
-    }
-
-    $sql .= " ORDER BY p.`IdPedido` DESC";
-
-    $stmt = $conn->prepare($sql);
-    if (!empty($params)) {
-        $stmt->bind_param($types, ...$params);
-    }
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    $pedidos = [];
-    while ($row = $result->fetch_assoc()) {
-        $pedidos[] = $row;
-    }
-
-    $stmt->close();
+$estadoInicial = "Pendiente";
+$stmt = $conn->prepare("INSERT INTO `pedidos` (`IdUsuario`, `Total`, `DireccionEntrega`, `Estado`, `FechaPedido`) VALUES (?, ?, ?, ?, NOW())");
+if (!$stmt) {
+    http_response_code(500);
+    echo json_encode(["ok" => false, "error" => "Error al preparar consulta: " . $conn->error]);
     $conn->close();
+    exit;
+}
 
+$stmt->bind_param("idss", $idUsuario, $total, $direccion, $estadoInicial);
+
+if ($stmt->execute()) {
+    $idPedido = $conn->insert_id;
     echo json_encode([
         "ok" => true,
-        "total" => count($pedidos),
-        "totalPedidos" => count($pedidos),
-        "pedidos" => $pedidos,
-        "data" => $pedidos
+        "idPedido" => $idPedido,
+        "idUsuario" => $idUsuario,
+        "estado" => $estadoInicial
     ]);
-} catch (Throwable $e) {
+} else {
     http_response_code(500);
-    echo json_encode([
-        "ok" => false,
-        "error" => "Error en servidor/BD: " . $e->getMessage()
-    ]);
+    echo json_encode(["ok" => false, "error" => "Error al guardar el pedido: " . $stmt->error]);
 }
+
+$stmt->close();
+$conn->close();
