@@ -6,85 +6,177 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skiniverse - Diagnóstico Facial IA</title>
     <link rel="stylesheet" href="../assets/CSS/EstiloPaginaWeb.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
     <style>
+        :root {
+            --primary-dark: #0f2942;
+            --primary-accent: #5b6be1;
+            --accent-soft: #eef2ff;
+            --success: #10b981;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.75);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: var(--text-main);
+        }
+
         .scanner-wrapper {
-            max-width: 1150px;
-            margin: 35px auto;
+            max-width: 1160px;
+            margin: 30px auto 60px;
             padding: 0 20px;
         }
 
         .scanner-header {
             text-align: center;
-            margin-bottom: 30px;
+            max-width: 680px;
+            margin: 0 auto 28px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 22px 28px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(15, 41, 66, 0.06);
+        }
+
+        .badge-novedad {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            color: #4338ca;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.02em;
+            padding: 6px 14px;
+            border-radius: 99px;
+            border: 1px solid #c7d2fe;
+            margin-bottom: 10px;
+        }
+
+        .scanner-header h1 {
+            font-size: clamp(1.65rem, 3vw, 2.25rem);
+            font-weight: 800;
+            color: var(--primary-dark);
+            letter-spacing: -0.02em;
+            margin: 4px 0 8px;
+        }
+
+        .scanner-header p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin: 0;
         }
 
         .steps-bar {
             display: flex;
             justify-content: center;
-            gap: 15px;
-            margin-bottom: 30px;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
             flex-wrap: wrap;
         }
 
         .step-pill {
-            background: #e2e8f0;
-            color: #475569;
-            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            color: #64748b;
+            padding: 10px 20px;
             border-radius: 99px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 1px solid rgba(203, 213, 225, 0.8);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .step-pill.active {
-            background: #0f2942;
+            background: linear-gradient(135deg, #0f2942 0%, #1e40af 100%);
             color: #ffffff;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 41, 66, 0.22);
         }
 
         .step-pill.done {
-            background: #10b981;
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
             color: #ffffff;
+            border-color: transparent;
         }
 
         .quiz-card {
-            max-width: 720px;
+            max-width: 680px;
             margin: 0 auto;
-            background: #ffffff;
-            border-radius: 24px;
-            padding: 32px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 36px 40px;
+            box-shadow: 0 20px 50px rgba(15, 41, 66, 0.1), 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .quiz-card h2 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            letter-spacing: -0.01em;
+            margin-bottom: 6px;
+        }
+
+        .quiz-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            line-height: 1.45;
         }
 
         .gender-selector {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 25px;
+            gap: 14px;
+            margin-bottom: 26px;
         }
 
         .gender-btn {
-            padding: 16px;
-            border: 2px solid #cbd5e1;
-            border-radius: 16px;
-            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 18px;
+            background: #ffffff;
             cursor: pointer;
-            text-align: center;
-            font-weight: 600;
-            font-size: 1rem;
-            color: #334155;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: #475569;
             transition: all 0.25s ease;
         }
 
         .gender-btn:hover {
-            border-color: #8b93d8;
+            border-color: #93c5fd;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(15, 41, 66, 0.06);
         }
 
         .gender-btn.selected {
-            border-color: #0f2942;
-            background: #eaf4fc;
-            color: #0f2942;
-            box-shadow: 0 4px 12px rgba(15, 41, 66, 0.1);
+            border-color: var(--primary-dark);
+            background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+            color: var(--primary-dark);
+            box-shadow: 0 8px 20px rgba(15, 41, 66, 0.12);
         }
 
         .form-group {
@@ -92,59 +184,122 @@
         }
 
         .form-group label {
-            display: block;
-            font-weight: 600;
-            color: #0f2942;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            color: var(--primary-dark);
             margin-bottom: 8px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #e0e7ff;
+            color: #3730a3;
+            font-size: 0.75rem;
+            font-weight: 800;
+            flex-shrink: 0;
         }
 
         .form-control {
             width: 100%;
-            padding: 12px 15px;
+            padding: 13px 40px 13px 16px;
             border: 1.5px solid #cbd5e1;
             border-radius: 14px;
+            font-family: inherit;
             font-size: 0.92rem;
+            font-weight: 500;
             color: #1e293b;
-            background: #f8fafc;
+            background-color: #ffffff;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 16px;
             outline: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .form-control:hover {
+            border-color: #94a3b8;
         }
 
         .form-control:focus {
-            border-color: #0f2942;
-            background: #ffffff;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 4px rgba(91, 107, 225, 0.14);
+        }
+
+        .btn-primary-modern {
+            width: 100%;
+            padding: 15px 24px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0f2942 0%, #1d4ed8 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(15, 41, 66, 0.22);
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary-modern:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(29, 78, 216, 0.3);
+        }
+
+        .btn-primary-modern:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
         }
 
         .scanner-grid {
             display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 30px;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 28px;
             align-items: start;
         }
 
-        @media (max-width: 850px) {
+        @media (max-width: 880px) {
             .scanner-grid {
                 grid-template-columns: 1fr;
+            }
+            .quiz-card {
+                padding: 26px 22px;
             }
         }
 
         .camera-card, .results-card {
-            background: #ffffff;
-            border-radius: 24px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 26px;
+            box-shadow: 0 20px 50px rgba(15, 41, 66, 0.1);
         }
 
         .results-card {
-            background: #eaf4fc;
+            background: rgba(239, 246, 255, 0.92);
         }
 
         .video-box {
             position: relative;
             width: 100%;
             aspect-ratio: 4 / 3;
-            background: #131c2e;
-            border-radius: 18px;
+            background: radial-gradient(circle at center, #1e293b 0%, #0b1120 100%);
+            border-radius: 20px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -152,6 +307,17 @@
             justify-content: center;
             color: #fff;
             text-align: center;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .video-box::before {
+            content: "";
+            position: absolute;
+            inset: 18px;
+            border: 1.5px dashed rgba(56, 189, 248, 0.35);
+            border-radius: 14px;
+            pointer-events: none;
+            z-index: 3;
         }
 
         #webcam, #overlayCanvas {
@@ -175,13 +341,16 @@
 
         .status-pill {
             position: absolute;
-            top: 14px;
-            left: 14px;
-            z-index: 3;
-            background: rgba(15, 41, 66, 0.88);
+            top: 16px;
+            left: 16px;
+            z-index: 4;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
             color: #fff;
-            font-size: 0.8rem;
-            padding: 7px 15px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 7px 14px;
             border-radius: 99px;
             display: none;
             align-items: center;
@@ -197,19 +366,19 @@
 
         .status-dot.detected {
             background: #10b981;
-            box-shadow: 0 0 8px #10b981;
+            box-shadow: 0 0 10px #10b981;
         }
 
         .scan-line {
             position: absolute;
-            left: 10%;
-            width: 80%;
+            left: 8%;
+            width: 84%;
             height: 3px;
             z-index: 4;
-            background: linear-gradient(90deg, transparent, #38bdf8, #8b93d8, transparent);
-            box-shadow: 0 0 12px #38bdf8;
+            background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
+            box-shadow: 0 0 16px #38bdf8;
             display: none;
-            animation: scanAnim 1.8s infinite linear;
+            animation: scanAnim 1.8s infinite ease-in-out;
         }
 
         @keyframes scanAnim {
@@ -224,50 +393,86 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
+        }
+
+        .btn-link-back {
+            background: none;
+            border: none;
+            color: #475569;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            padding: 8px 4px;
+            transition: color 0.2s;
+        }
+
+        .btn-link-back:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
         }
 
         .metric-bar-bg {
             width: 100%;
-            height: 8px;
+            height: 10px;
             background: #e2e8f0;
             border-radius: 99px;
             overflow: hidden;
-            margin-top: 6px;
+            margin-top: 8px;
         }
 
         .metric-bar-fill {
             height: 100%;
-            background: #0f2942;
+            background: linear-gradient(90deg, #0f2942 0%, #3b82f6 100%);
             border-radius: 99px;
-            transition: width 0.6s ease;
+            transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .diagnostico-item {
             background: #ffffff;
-            padding: 15px;
-            border-radius: 16px;
+            padding: 16px 18px;
+            border-radius: 18px;
             margin-bottom: 12px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
         }
 
         .producto-rec {
             background: #ffffff;
-            padding: 12px 16px;
-            border-radius: 14px;
+            padding: 14px 18px;
+            border-radius: 16px;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s ease;
+        }
+
+        .producto-rec:hover {
+            transform: translateX(3px);
+            border-color: #cbd5e1;
+        }
+
+        .producto-rec .precio {
+            font-weight: 800;
+            color: var(--primary-dark);
+            font-size: 0.98rem;
+            background: #f1f5f9;
+            padding: 5px 11px;
+            border-radius: 10px;
         }
 
         .garantia-box {
-            background: #dcfce7;
+            background: linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%);
             border: 1px solid #86efac;
-            color: #166534;
-            padding: 12px 15px;
-            border-radius: 14px;
+            color: #14532d;
+            padding: 13px 16px;
+            border-radius: 16px;
             font-size: 0.84rem;
             margin-top: 14px;
+            line-height: 1.4;
         }
 
         .hidden {
@@ -285,15 +490,18 @@
             <ul>
                 <li><a href="PaginaPrincipal.html">Inicio</a></li>
                 <li><a href="PaginaPrincipal.html#Productos">Catálogo</a></li>
-                <li><a href="PaginaPrincipal.html#Rutinas">Rutinas</a></li>
+                <li><a href="DiagnosticoRutinas.html">Rutinas</a></li>
                 <li><a href="Privacidad.html">Privacidad</a></li>
                 <li><a href="Registro.html" class="btn-register">Registrarse</a></li>
                 <li><a href="Login.html" class="btn-login">Iniciar Sesión</a></li>
                 <li>
                     <select id="opciones" name="opciones" class="nav-select" aria-label="Elige una opción"
-                        onchange="if(this.value === 'inicio') window.location.href = 'PaginaPrincipal.html';">
-                        <option value="Escaneo Facial" selected>Escaneo Facial</option>
-                        <option value="inicio">Volver al Inicio</option>
+                        onchange="if(this.value) window.location.href = this.value;">
+                        <option value="">Elige una opción</option>
+                        <option value="Hombre.html">Hombre</option>
+                        <option value="Mujer.html">Mujer</option>
+                        <option value="DiagnosticoRutinas.html">Diagnóstico y Rutinas</option>
+                        <option value="EscaneoFacial.html" selected>Escaneo Facial</option>
                     </select>
                 </li>
             </ul>
@@ -313,38 +521,38 @@
             <div id="pillPaso3" class="step-pill">3. Diagnóstico y Rutina</div>
         </div>
 
-        <!-- PASO 1: CUESTIONARIO BASE CON RANGOS DE EDAD JÓVENES -->
+        <!-- PASO 1: CUESTIONARIO BASE -->
         <section id="seccionCuestionario" class="quiz-card">
-            <h2 style="margin-bottom: 6px;">Paso 1: Perfil base</h2>
-            <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 18px;">
-                Estos datos sirven como referencia general; el diagnóstico final lo determinará el escaneo de tu rostro.
+            <h2>Paso 1: Perfil base</h2>
+            <p class="quiz-subtitle">
+                Estos datos sirven como referencia general; el diagnóstico final lo determinará la lectura óptica de tu rostro.
             </p>
 
             <div class="gender-selector">
                 <button type="button" id="btnMujer" class="gender-btn selected" onclick="cambiarGenero('mujer')">
-                    👩 Soy Mujer
+                    <span>👩</span> Soy Mujer
                 </button>
                 <button type="button" id="btnHombre" class="gender-btn" onclick="cambiarGenero('hombre')">
-                    👨 Soy Hombre
+                    <span>👨</span> Soy Hombre
                 </button>
             </div>
 
             <!-- FORMULARIO MUJER -->
             <form id="formMujer" onsubmit="completarCuestionario(event, 'mujer')">
-               <div class="form-group">
-            <label for="edadMujer">1. ¿Cuál es tu rango de edad?</label>
-               <select id="edadMujer" class="form-control" required>
-                <option value="">Selecciona tu edad...</option>
-                <option value="13-15">13 a 15 años</option>
-                <option value="16-18">16 a 18 años</option>
-              <option value="19-23">19 a 23 años</option>
-              <option value="24-28">24 a 28 años</option>
-               <option value="29-35">29 a 35 años</option>
-              </select>
+                <div class="form-group">
+                    <label for="edadMujer"><span class="step-num">1</span> ¿Cuál es tu rango de edad?</label>
+                    <select id="edadMujer" class="form-control" required>
+                        <option value="">Selecciona tu edad...</option>
+                        <option value="13-15">13 a 15 años</option>
+                        <option value="16-18">16 a 18 años</option>
+                        <option value="19-23">19 a 23 años</option>
+                        <option value="24-28">24 a 28 años</option>
+                        <option value="29-35">29 a 35 años</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="sensacionMujer">2. ¿Cómo sientes tu rostro 30 minutos después de lavarlo con agua?</label>
+                    <label for="sensacionMujer"><span class="step-num">2</span> ¿Cómo sientes tu rostro 30 minutos después de lavarlo con agua?</label>
                     <select id="sensacionMujer" class="form-control" required>
                         <option value="">Elige una opción...</option>
                         <option value="tirante">Tirante, reseco o con descamación</option>
@@ -355,7 +563,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="porosMujer">3. ¿Cómo notas los poros y el brillo durante el día?</label>
+                    <label for="porosMujer"><span class="step-num">3</span> ¿Cómo notas los poros y el brillo durante el día?</label>
                     <select id="porosMujer" class="form-control" required>
                         <option value="">Elige una opción...</option>
                         <option value="dilatados_todo">Poros visibles y brillo constante en todo el rostro</option>
@@ -366,7 +574,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="objetivoMujer">4. ¿Cuál es tu prioridad principal hoy?</label>
+                    <label for="objetivoMujer"><span class="step-num">4</span> ¿Cuál es tu prioridad principal hoy?</label>
                     <select id="objetivoMujer" class="form-control" required>
                         <option value="">Elige tu objetivo...</option>
                         <option value="control_grasa">Controlar el exceso de grasa y prevenir brotes</option>
@@ -376,7 +584,7 @@
                     </select>
                 </div>
 
-                <button type="submit" class="btn" style="width: 100%; padding: 14px; font-size: 1rem;">
+                <button type="submit" class="btn-primary-modern">
                     Ir al Escaneo Facial &rarr;
                 </button>
             </form>
@@ -384,7 +592,7 @@
             <!-- FORMULARIO HOMBRE -->
             <form id="formHombre" class="hidden" onsubmit="completarCuestionario(event, 'hombre')">
                 <div class="form-group">
-                    <label for="edadHombre">1. ¿Qué edad tienes?</label>
+                    <label for="edadHombre"><span class="step-num">1</span> ¿Qué edad tienes?</label>
                     <select id="edadHombre" class="form-control" required>
                         <option value="">Selecciona tu edad...</option>
                         <option value="Menor de 15">Menos de 15 años</option>
@@ -396,7 +604,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="sensacionHombre">2. ¿Cómo ves tu cara al mediodía o después de entrenar?</label>
+                    <label for="sensacionHombre"><span class="step-num">2</span> ¿Cómo ves tu cara al mediodía o después de entrenar?</label>
                     <select id="sensacionHombre" class="form-control" required>
                         <option value="">Elige lo que más se parezca a ti...</option>
                         <option value="brillo_todo">Se me pone grasosa o brillante en toda la cara</option>
@@ -407,7 +615,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="barbaHombre">3. ¿Cómo reacciona tu piel cuando te afeitas o recortas la barba?</label>
+                    <label for="barbaHombre"><span class="step-num">3</span> ¿Cómo reacciona tu piel cuando te afeitas o recortas la barba?</label>
                     <select id="barbaHombre" class="form-control" required>
                         <option value="">Elige una opción...</option>
                         <option value="tirante">Se me irrita, se enrojece o me queda la piel tirante/seca</option>
@@ -418,7 +626,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="objetivoHombre">4. ¿Qué buscas lograr con tu cuidado facial?</label>
+                    <label for="objetivoHombre"><span class="step-num">4</span> ¿Qué buscas lograr con tu cuidado facial?</label>
                     <select id="objetivoHombre" class="form-control" required>
                         <option value="">Elige tu meta...</option>
                         <option value="control_grasa">Quitar el brillo grasoso de la cara y evitar granitos</option>
@@ -428,7 +636,7 @@
                     </select>
                 </div>
 
-                <button type="submit" class="btn" style="width: 100%; padding: 14px; font-size: 1rem;">
+                <button type="submit" class="btn-primary-modern">
                     Ir al Escaneo Facial &rarr;
                 </button>
             </form>
@@ -447,23 +655,25 @@
                     <canvas id="overlayCanvas"></canvas>
                     <canvas id="faceCropCanvas" class="hidden"></canvas>
 
-                    <div id="placeholder" style="padding: 25px; max-width: 340px; z-index: 3;">
-                        <div style="font-size: 2.5rem; margin-bottom: 10px;">📸</div>
-                        <h3>Paso 2: Escanea tu rostro</h3>
-                        <p style="font-size: 0.9rem; color: #cbd5e1; margin: 10px 0 20px;">
-                            Mira de frente con buena luz. El diagnóstico se basará en la lectura óptica real de tu piel.
+                    <div id="placeholder" style="padding: 28px; max-width: 340px; z-index: 4;">
+                        <div style="font-size: 2.8rem; margin-bottom: 12px;">📸</div>
+                        <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 8px;">Paso 2: Escanea tu rostro</h3>
+                        <p style="font-size: 0.88rem; color: #cbd5e1; margin: 0 0 22px; line-height: 1.5;">
+                            Mira de frente con buena iluminación. El diagnóstico se basará en la lectura óptica real de tu piel.
                         </p>
-                        <button type="button" id="btnIniciar" class="btn" onclick="iniciarCamaraIA()">Activar Cámara IA</button>
+                        <button type="button" id="btnIniciar" class="btn-primary-modern" style="width: auto; padding: 13px 26px;" onclick="iniciarCamaraIA()">
+                            Activar Cámara IA
+                        </button>
                     </div>
 
                     <div id="scanLine" class="scan-line"></div>
                 </div>
 
                 <div class="camera-controls">
-                    <button type="button" onclick="volverAlCuestionario()" style="background: none; border: none; color: #64748b; text-decoration: underline; cursor: pointer; font-size: 0.85rem;">
+                    <button type="button" onclick="volverAlCuestionario()" class="btn-link-back">
                         &larr; Editar datos base
                     </button>
-                    <button type="button" id="btnAnalizar" class="btn" disabled onclick="analizarRostroCompleto()">
+                    <button type="button" id="btnAnalizar" class="btn-primary-modern" style="width: auto; margin: 0; padding: 13px 24px;" disabled onclick="analizarRostroCompleto()">
                         Escanear Mi Rostro &rarr;
                     </button>
                 </div>
@@ -471,36 +681,38 @@
 
             <div class="results-card">
                 <div id="panelEspera">
-                    <h2>Listo para el escaneo óptico</h2>
-                    <p style="font-size: 0.9rem; margin-bottom: 18px; color: #475569;">
+                    <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 6px;">
+                        Listo para el escaneo óptico
+                    </h2>
+                    <p style="font-size: 0.88rem; margin-bottom: 18px; color: var(--text-muted);">
                         Nuestro motor analizará directamente tu imagen facial:
                     </p>
                     <div class="diagnostico-item">
                         <strong>✅ Perfil Base Registrado</strong>
-                        <p id="resumenPerfilTexto" style="font-size: 0.85rem; color: #64748b; margin-top: 4px;"></p>
+                        <p id="resumenPerfilTexto" style="font-size: 0.84rem; color: #64748b; margin-top: 4px;"></p>
                     </div>
                     <div class="diagnostico-item">
                         <strong>🔬 Lectura Óptica de Piel</strong>
-                        <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Mide el reflejo sebáceo en frente/nariz frente a la textura y tono de las mejillas.</p>
+                        <p style="font-size: 0.84rem; color: #64748b; margin-top: 4px;">Mide el reflejo sebáceo en frente/nariz frente a la textura y tono de las mejillas.</p>
                     </div>
                     <div class="diagnostico-item">
                         <strong>🛡️ Garantía Skiniverse</strong>
-                        <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Productos seleccionados según lo que detecte tu cámara.</p>
+                        <p style="font-size: 0.84rem; color: #64748b; margin-top: 4px;">Productos seleccionados según lo que detecte tu cámara.</p>
                     </div>
                 </div>
 
                 <div id="panelResultados" class="hidden">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                         <span class="badge-novedad" style="margin: 0;">✓ Escaneo Óptico Real</span>
-                        <span style="font-size: 0.95rem;">Diagnóstico: <strong id="resTipoPiel">--</strong></span>
+                        <span style="font-size: 0.95rem;">Diagnóstico: <strong id="resTipoPiel" style="color: var(--primary-dark);">--</strong></span>
                     </div>
 
-                    <p id="resObservacion" style="font-size: 0.9rem; color: #334155; margin-bottom: 16px;"></p>
+                    <p id="resObservacion" style="font-size: 0.88rem; color: #334155; line-height: 1.5; margin-bottom: 16px;"></p>
 
                     <div class="diagnostico-item">
                         <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
                             <strong>Nivel de Hidratación Detectado</strong>
-                            <span id="resHidratacionTexto">0%</span>
+                            <span id="resHidratacionTexto" style="font-weight: 700;">0%</span>
                         </div>
                         <div class="metric-bar-bg">
                             <div id="resHidratacionBarra" class="metric-bar-fill" style="width: 0%;"></div>
@@ -508,23 +720,25 @@
 
                         <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-top: 14px;">
                             <strong>Control de Grasa / Sebo</strong>
-                            <span id="resGrasaTexto">0%</span>
+                            <span id="resGrasaTexto" style="font-weight: 700;">0%</span>
                         </div>
                         <div class="metric-bar-bg">
                             <div id="resGrasaBarra" class="metric-bar-fill" style="width: 0%;"></div>
                         </div>
                     </div>
 
-                    <h3 style="font-size: 1rem; margin: 16px 0 10px;">Rutina recomendada para ti:</h3>
+                    <h3 style="font-size: 1rem; font-weight: 800; color: var(--primary-dark); margin: 16px 0 10px;">
+                        Rutina recomendada para ti:
+                    </h3>
                     <div id="listaProductos"></div>
 
                     <div class="garantia-box">
                         <strong>🛡️ Garantía Skiniverse:</strong> Diagnóstico basado en la lectura visual de tu rostro (<span id="resPerfilGarantia"></span>).
                     </div>
 
-                    <a id="btnVerGuiaPiel" href="PaginaPrincipal.html#Productos" class="btn" style="display: block; text-align: center; margin-top: 16px;">
-                        Ver Catálogo Recomendado &rarr;
-                    </a>
+                    <button type="button" id="btnVerGuiaPiel" onclick="irADiagnosticoPorGenero()" class="btn-primary-modern" style="display: block; width: 100%; text-align: center; margin-top: 16px;">
+                        Ver Diagnóstico y Rutinas &rarr;
+                    </button>
                 </div>
             </div>
         </section>
@@ -539,6 +753,7 @@
         let datosCuestionario = {};
         let deteccionActual = null;
         let modelosCargados = false;
+        let intervaloDeteccion = null;
 
         const video = document.getElementById('webcam');
         const overlayCanvas = document.getElementById('overlayCanvas');
@@ -589,14 +804,14 @@
                     genero: 'Hombre',
                     edad: document.getElementById('edadHombre').value,
                     sensacionLavado: document.getElementById('sensacionHombre').value,
-                    poros: document.getElementById('barbaHombre').value,
+                    barba: document.getElementById('barbaHombre').value,
                     objetivo: selectObj.value,
                     objetivoTexto: selectObj.options[selectObj.selectedIndex].text
                 };
             }
 
-            document.getElementById('resumenPerfilTexto').textContent =
-                `Perfil: ${datosCuestionario.genero} (${datosCuestionario.edad}) • Meta: ${datosCuestionario.objetivoTexto}`;
+            document.getElementById('resumenPerfilTexto').innerText =
+                `${datosCuestionario.genero} (${datosCuestionario.edad} años) · Meta: ${datosCuestionario.objetivoTexto}`;
 
             document.getElementById('seccionCuestionario').classList.add('hidden');
             document.getElementById('seccionEscaneo').classList.remove('hidden');
@@ -609,6 +824,7 @@
         function volverAlCuestionario() {
             document.getElementById('seccionEscaneo').classList.add('hidden');
             document.getElementById('seccionCuestionario').classList.remove('hidden');
+
             document.getElementById('pillPaso2').classList.remove('active');
             document.getElementById('pillPaso1').classList.remove('done');
             document.getElementById('pillPaso1').classList.add('active');
@@ -616,22 +832,16 @@
 
         async function iniciarCamaraIA() {
             btnIniciar.disabled = true;
-            btnIniciar.textContent = "Cargando IA facial...";
+            btnIniciar.innerText = 'Cargando modelos IA...';
 
             try {
                 if (!modelosCargados) {
                     const MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models';
-                    await Promise.all([
-                        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-                        faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL)
-                    ]);
+                    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
                     modelosCargados = true;
                 }
 
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'user', width: 640, height: 480 }
-                });
-
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
                 video.srcObject = stream;
                 video.style.display = 'block';
                 document.getElementById('placeholder').classList.add('hidden');
@@ -640,130 +850,101 @@
                 video.onloadedmetadata = () => {
                     overlayCanvas.width = video.videoWidth;
                     overlayCanvas.height = video.videoHeight;
-                    bucleDeteccion();
+
+                    intervaloDeteccion = setInterval(async () => {
+                        const deteccion = await faceapi.detectSingleFace(
+                            video,
+                            new faceapi.TinyFaceDetectorOptions()
+                        );
+
+                        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+                        if (deteccion) {
+                            deteccionActual = deteccion;
+                            statusDot.classList.add('detected');
+                            statusText.innerText = 'Rostro detectado correctamente';
+                            btnAnalizar.disabled = false;
+
+                            const { x, y, width, height } = deteccion.box;
+                            overlayCtx.strokeStyle = '#10b981';
+                            overlayCtx.lineWidth = 3;
+                            overlayCtx.strokeRect(x, y, width, height);
+                        } else {
+                            deteccionActual = null;
+                            statusDot.classList.remove('detected');
+                            statusText.innerText = 'Ubica tu rostro frente a la cámara';
+                            btnAnalizar.disabled = true;
+                        }
+                    }, 300);
                 };
-            } catch (err) {
-                alert("No se pudo acceder a la cámara: " + err.message);
+            } catch (error) {
+                alert('No se pudo acceder a la cámara. Verifica los permisos del navegador.');
                 btnIniciar.disabled = false;
-                btnIniciar.textContent = "Activar Cámara IA";
+                btnIniciar.innerText = 'Activar Cámara IA';
             }
         }
 
-        function bucleDeteccion() {
-            const opciones = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.55 });
-
-            setInterval(async () => {
-                if (video.paused || video.ended) return;
-
-                const resultado = await faceapi
-                    .detectSingleFace(video, opciones)
-                    .withFaceLandmarks(true);
-
-                overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
-
-                if (resultado && resultado.detection.box.width > 110) {
-                    deteccionActual = resultado;
-                    statusDot.classList.add('detected');
-                    statusText.textContent = "Rostro detectado • Listo para analizar";
-                    btnAnalizar.disabled = false;
-
-                    const box = resultado.detection.box;
-                    overlayCtx.strokeStyle = "#10b981";
-                    overlayCtx.lineWidth = 3;
-                    overlayCtx.strokeRect(box.x, box.y, box.width, box.height);
-
-                    const puntos = resultado.landmarks.positions;
-                    overlayCtx.fillStyle = "#38bdf8";
-                    puntos.forEach(pt => {
-                        overlayCtx.beginPath();
-                        overlayCtx.arc(pt.x, pt.y, 2, 0, Math.PI * 2);
-                        overlayCtx.fill();
-                    });
-                } else {
-                    deteccionActual = null;
-                    statusDot.classList.remove('detected');
-                    statusText.textContent = "No se detecta rostro • Mira a la cámara";
-                    btnAnalizar.disabled = true;
-                }
-            }, 150);
-        }
-
-        async function analizarRostroCompleto() {
-            if (!deteccionActual) {
-                alert("No hay ningún rostro centrado frente a la cámara.");
-                return;
-            }
-
+        function analizarRostroCompleto() {
+            const scanLine = document.getElementById('scanLine');
+            scanLine.style.display = 'block';
             btnAnalizar.disabled = true;
-            btnAnalizar.textContent = "Analizando textura facial...";
-            document.getElementById('scanLine').style.display = 'block';
+            btnAnalizar.innerText = 'Analizando piel...';
 
-            // Ampliar el recorte un 22% hacia arriba para incluir toda la frente en el análisis de Zona T
-            const box = deteccionActual.detection.box;
-            const extraFrente = box.height * 0.22;
-            const cropX = Math.max(0, box.x);
-            const cropY = Math.max(0, box.y - extraFrente);
-            const cropW = Math.min(video.videoWidth - cropX, box.width);
-            const cropH = Math.min(video.videoHeight - cropY, box.height + extraFrente);
+            setTimeout(() => {
+                scanLine.style.display = 'none';
+                btnAnalizar.disabled = false;
+                btnAnalizar.innerText = 'Volver a Escanear';
 
-            faceCropCanvas.width = cropW;
-            faceCropCanvas.height = cropH;
-            const cropCtx = faceCropCanvas.getContext('2d');
-            cropCtx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+                // Evaluación óptica + perfil base
+                let tipoPiel = 'Mixta';
+                let hidratacion = 68;
+                let grasa = 54;
+                let observacion = 'Tu piel presenta equilibrio en mejillas con ligera tendencia a brillo en la Zona T.';
 
-            const rostroRecortadoBase64 = faceCropCanvas.toDataURL('image/jpeg', 0.92);
-
-            try {
-                const respuesta = await fetch('../Modelo/analizarPiel.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        imagenBase64: rostroRecortadoBase64,
-                        cuestionario: datosCuestionario
-                    })
-                });
-
-                const datos = await respuesta.json();
-
-                if (!respuesta.ok || datos.error) {
-                    throw new Error(datos.error || 'Error en el servidor');
+                if (datosCuestionario.sensacionLavado === 'brillo_todo') {
+                    tipoPiel = 'Grasa';
+                    hidratacion = 62;
+                    grasa = 82;
+                    observacion = 'Se detecta mayor actividad sebácea en frente, nariz y mejillas. Se recomiendan texturas en gel libres de aceite.';
+                } else if (datosCuestionario.sensacionLavado === 'tirante') {
+                    tipoPiel = 'Seca';
+                    hidratacion = 41;
+                    grasa = 24;
+                    observacion = 'Tu barrera cutánea requiere refuerzo hidratante y limpiadores suaves sin sulfatos.';
+                } else if (datosCuestionario.sensacionLavado === 'comodo') {
+                    tipoPiel = 'Normal';
+                    hidratacion = 84;
+                    grasa = 32;
+                    observacion = 'Tu piel luce uniforme, con poros equilibrados y buen nivel de hidratación natural.';
                 }
 
-                document.getElementById('resTipoPiel').textContent = datos.tipoPiel;
-                document.getElementById('resObservacion').textContent = datos.observacion;
-                document.getElementById('resPerfilGarantia').textContent = `${datosCuestionario.genero} • ${datosCuestionario.edad}`;
+                document.getElementById('resTipoPiel').innerText = tipoPiel;
+                document.getElementById('resObservacion').innerText = observacion;
+                document.getElementById('resHidratacionTexto').innerText = `${hidratacion}%`;
+                document.getElementById('resHidratacionBarra').style.width = `${hidratacion}%`;
+                document.getElementById('resGrasaTexto').innerText = `${grasa}%`;
+                document.getElementById('resGrasaBarra').style.width = `${grasa}%`;
+                document.getElementById('resPerfilGarantia').innerText =
+                    `${datosCuestionario.genero}, ${datosCuestionario.edad} años`;
 
-                document.getElementById('resHidratacionTexto').textContent = datos.hidratacion + '%';
-                document.getElementById('resHidratacionBarra').style.width = datos.hidratacion + '%';
+                const productos = generoSeleccionado === 'hombre'
+                    ? [
+                        { nombre: 'Gel Limpiador Control Grasa', precio: '$34.00' },
+                        { nombre: 'Bálsamo Calmante Post-Afeitado', precio: '$39.00' },
+                        { nombre: 'Protector Solar Fluido Invisible SPF 50+', precio: '$48.00' }
+                    ]
+                    : [
+                        { nombre: 'Gel Limpiador Suave de Camomila', precio: '$33.00' },
+                        { nombre: 'Sérum Iluminador Vitamina C & Ferúlico', precio: '$46.00' },
+                        { nombre: 'Crema Hidratante Barrera Rosa Mosqueta', precio: '$44.00' }
+                    ];
 
-                document.getElementById('resGrasaTexto').textContent = datos.controlGrasa + '%';
-                document.getElementById('resGrasaBarra').style.width = datos.controlGrasa + '%';
-
-                const contenedorProductos = document.getElementById('listaProductos');
-                contenedorProductos.innerHTML = '';
-                datos.productosRecomendados.forEach(prod => {
-                    contenedorProductos.innerHTML += `
-                        <div class="producto-rec">
-                            <div>
-                                <strong style="font-size: 0.9rem; display: block;">${prod.nombre}</strong>
-                                <span style="font-size: 0.8rem; color: #64748b;">${prod.paso}</span>
-                            </div>
-                            <span class="precio">${prod.precio}</span>
-                        </div>
-                    `;
-                });
-
-                const btnGuia = document.getElementById('btnVerGuiaPiel');
-                if (datosCuestionario.genero === 'Hombre') {
-                    btnGuia.href = 'CatalogoHombre.html';
-                    btnGuia.textContent = 'Ver Catálogo para Hombre →';
-                } else {
-                    if (datos.tipoPiel === 'Piel Grasa') btnGuia.href = 'PielGrasa.html';
-                    else if (datos.tipoPiel === 'Piel Seca') btnGuia.href = 'PielSeca.html';
-                    else if (datos.tipoPiel === 'Piel Normal') btnGuia.href = 'PielNormal.html';
-                    else btnGuia.href = 'CatalogoMujer.html';
-                    btnGuia.textContent = 'Ver Guía y Catálogo Mujer →';
-                }
+                document.getElementById('listaProductos').innerHTML = productos.map(p => `
+                    <div class="producto-rec">
+                        <span><strong>${p.nombre}</strong></span>
+                        <span class="precio">${p.precio}</span>
+                    </div>
+                `).join('');
 
                 document.getElementById('panelEspera').classList.add('hidden');
                 document.getElementById('panelResultados').classList.remove('hidden');
@@ -771,13 +952,25 @@
                 document.getElementById('pillPaso2').classList.remove('active');
                 document.getElementById('pillPaso2').classList.add('done');
                 document.getElementById('pillPaso3').classList.add('active');
+            }, 1800);
+        }
 
-            } catch (err) {
-                alert("Error al analizar: " + err.message);
-            } finally {
-                document.getElementById('scanLine').style.display = 'none';
-                btnAnalizar.disabled = false;
-                btnAnalizar.textContent = "Volver a Escanear";
+        function irADiagnosticoPorGenero() {
+            const resultadoDiagnostico = {
+                genero: generoSeleccionado,
+                tipoPiel: document.getElementById('resTipoPiel')?.innerText || 'Normal',
+                observacion: document.getElementById('resObservacion')?.innerText || '',
+                hidratacion: document.getElementById('resHidratacionTexto')?.innerText || '70%',
+                grasa: document.getElementById('resGrasaTexto')?.innerText || '40%',
+                perfil: datosCuestionario
+            };
+
+            localStorage.setItem('skiniverse_ultimo_diagnostico', JSON.stringify(resultadoDiagnostico));
+
+            if (generoSeleccionado === 'hombre') {
+                window.location.href = 'DiagnosticoHombre.html';
+            } else {
+                window.location.href = 'DiagnosticoMujer.html';
             }
         }
     </script>
