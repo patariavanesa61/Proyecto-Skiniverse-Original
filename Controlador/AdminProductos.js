@@ -81,8 +81,8 @@ let productos = [];
 let generoActual = 'todos';
 let imagenTemporalDataUrl = '';
 
-document.addEventListener('DOMContentLoaded', () => {
-    cargarProductos();
+document.addEventListener('DOMContentLoaded', async () => {
+    await cargarProductos();
     renderizarTabla();
 
     const formProducto = document.getElementById('formProducto');
@@ -91,7 +91,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-function cargarProductos() {
+function normalizarProducto(item) {
+    const precioLimpio = parseFloat(
+        String(item.precio ?? item.PrecioRegular ?? 0).replace(/[^\d.]/g, '')
+    ) || 0;
+
+    return {
+        id: Number(item.id ?? item.IdProducto ?? Date.now()),
+        imagen: item.imagen || item.ImagenUrl || IMAGEN_POR_DEFECTO,
+        nombre: item.nombre || item.NombreProducto || '',
+        genero: (item.genero || 'mujer').toLowerCase(),
+        categoria: item.categoria || item.Categoria || 'Limpiadores',
+        tipoPiel: item.tipoPiel || item.TipoPielRecomendada || 'Todo tipo de piel',
+        activos: item.activos || item['Ingredientes Activos'] || 'Fórmula dermatológica Skiniverse',
+        precio: precioLimpio,
+        stock: parseInt(item.stock ?? item.StockActual ?? 0, 10) || 0
+    };
+}
+
+async function cargarProductos() {
+    const desdeBD = await sincronizarConModelo('listar');
+    if (Array.isArray(desdeBD) && desdeBD.length > 0) {
+        productos = desdeBD.map(normalizarProducto);
+        guardarEnStorage();
+        return;
+    }
+
     let guardados = [];
     try {
         guardados = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -105,7 +130,7 @@ function cargarProductos() {
         return;
     }
 
-    const mapa = new Map(guardados.map(p => [Number(p.id), p]));
+    const mapa = new Map(guardados.map(p => [Number(p.id), normalizarProducto(p)]));
     productosPorDefecto.forEach(def => {
         if (!mapa.has(Number(def.id))) {
             mapa.set(Number(def.id), def);
@@ -117,7 +142,9 @@ function cargarProductos() {
 }
 
 function guardarEnStorage() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(productos));
+    const serializado = JSON.stringify(productos);
+    localStorage.setItem(STORAGE_KEY, serializado);
+    localStorage.setItem('skn_products', serializado);
 }
 
 async function sincronizarConModelo(accion, payload = {}) {
@@ -305,16 +332,18 @@ async function guardarProducto(e) {
         tipoPiel: document.getElementById('tipoPiel').value.trim(),
         activos: existente && existente.activos ? existente.activos : 'Fórmula dermatológica Skiniverse',
         precio: parseFloat(document.getElementById('precio').value),
-        stock: parseInt(document.getElementById('stock').value)
+        stock: parseInt(document.getElementById('stock').value, 10)
     };
 
     if (id) {
         const index = productos.findIndex(p => Number(p.id) === Number(id));
         if (index !== -1) productos[index] = productoActualizado;
-        await sincronizarConModelo('actualizar', productoActualizado);
+        const resp = await sincronizarConModelo('actualizar', productoActualizado);
+        if (resp && resp.id) productoActualizado.id = Number(resp.id);
     } else {
+        const resp = await sincronizarConModelo('crear', productoActualizado);
+        if (resp && resp.id) productoActualizado.id = Number(resp.id);
         productos.push(productoActualizado);
-        await sincronizarConModelo('crear', productoActualizado);
     }
 
     guardarEnStorage();
@@ -341,7 +370,7 @@ function irInicio() {
 }
 
 function irCatalogo() {
-    window.location.href = "CatalogoUsuario.html";
+    window.location.href = "Cliente.html";
 }
 
 function irPrivacidad() {

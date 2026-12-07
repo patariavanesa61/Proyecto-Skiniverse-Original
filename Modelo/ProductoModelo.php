@@ -9,62 +9,107 @@ class ProductoModelo {
         $this->db = $conexion->conectar();
     }
 
+    private function formatearFila(array $row): array {
+        $precioLimpio = (float) preg_replace('/[^\d.]/', '', (string) ($row['PrecioRegular'] ?? '0'));
+        $tipoPiel = $row['TipoPielRecomendada'] ?? '';
+        $generoInferido = stripos($tipoPiel, 'hombre') !== false ? 'hombre' : 'mujer';
+
+        return [
+            'id'        => (int) ($row['IdProducto'] ?? 0),
+            'imagen'    => $row['ImagenUrl'] ?? '',
+            'nombre'    => $row['NombreProducto'] ?? '',
+            'genero'    => $generoInferido,
+            'categoria' => $row['Categoria'] ?? '',
+            'tipoPiel'  => $tipoPiel,
+            'activos'   => $row['Ingredientes Activos'] ?? '',
+            'precio'    => $precioLimpio,
+            'stock'     => (int) ($row['StockActual'] ?? 0)
+        ];
+    }
+
     public function listar($genero = 'todos') {
-        $sql = "SELECT id, imagen, nombre, genero, categoria, tipo_piel, precio, stock FROM productos WHERE 1=1";
-        $params = [];
-
-        if ($genero !== 'todos' && in_array($genero, ['hombre', 'mujer'], true)) {
-            $sql .= " AND genero = :genero";
-            $params[':genero'] = $genero;
-        }
-
-        $sql .= " ORDER BY id DESC";
+        $sql = "SELECT `IdProducto`, `NombreProducto`, `Categoria`, `TipoPielRecomendada`,
+                       `Ingredientes Activos`, `PrecioRegular`, `StockActual`, `ImagenUrl`
+                FROM `productos`
+                ORDER BY `IdProducto` DESC";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $productos = array_map([$this, 'formatearFila'], $rows);
+
+        if ($genero !== 'todos' && in_array(strtolower($genero), ['hombre', 'mujer'], true)) {
+            $g = strtolower($genero);
+            $productos = array_values(array_filter($productos, function ($p) use ($g) {
+                return stripos($p['tipoPiel'], $g) !== false || $p['genero'] === $g;
+            }));
+        }
+
+        return $productos;
     }
 
     public function crear($datos) {
-        $sql = "INSERT INTO productos (imagen, nombre, genero, categoria, tipo_piel, precio, stock)
-                VALUES (:imagen, :nombre, :genero, :categoria, :tipo_piel, :precio, :stock)";
+        $tipoPiel = $datos['tipoPiel'] ?? ($datos['tipo_piel'] ?? '');
+        if (!empty($datos['genero']) && stripos($tipoPiel, $datos['genero']) === false) {
+            $generoFmt = ucfirst(strtolower($datos['genero']));
+            $tipoPiel = $tipoPiel !== '' ? "{$tipoPiel} ({$generoFmt})" : $generoFmt;
+        }
+
+        $sql = "INSERT INTO `productos`
+                    (`NombreProducto`, `Categoria`, `TipoPielRecomendada`, `Ingredientes Activos`, `PrecioRegular`, `StockActual`, `ImagenUrl`)
+                VALUES
+                    (:nombre, :categoria, :tipo_piel, :activos, :precio, :stock, :imagen)";
+
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute([
-            ':imagen'    => $datos['imagen'] ?? '',
-            ':nombre'    => $datos['nombre'],
-            ':genero'    => $datos['genero'],
-            ':categoria' => $datos['categoria'],
-            ':tipo_piel' => $datos['tipoPiel'] ?? ($datos['tipo_piel'] ?? ''),
-            ':precio'    => $datos['precio'],
-            ':stock'     => $datos['stock']
+        $ok = $stmt->execute([
+            ':nombre'    => $datos['nombre'] ?? '',
+            ':categoria' => $datos['categoria'] ?? '',
+            ':tipo_piel' => $tipoPiel,
+            ':activos'   => $datos['activos'] ?? ($datos['Ingredientes Activos'] ?? ''),
+            ':precio'    => (string) ($datos['precio'] ?? '0'),
+            ':stock'     => (int) ($datos['stock'] ?? 0),
+            ':imagen'    => $datos['imagen'] ?? ''
         ]);
+
+        return [
+            'ok' => $ok,
+            'id' => $ok ? (int) $this->db->lastInsertId() : null
+        ];
     }
 
     public function actualizar($id, $datos) {
-        $sql = "UPDATE productos
-                SET imagen = :imagen,
-                    nombre = :nombre,
-                    genero = :genero,
-                    categoria = :categoria,
-                    tipo_piel = :tipo_piel,
-                    precio = :precio,
-                    stock = :stock
-                WHERE id = :id";
+        $tipoPiel = $datos['tipoPiel'] ?? ($datos['tipo_piel'] ?? '');
+        if (!empty($datos['genero']) && stripos($tipoPiel, $datos['genero']) === false) {
+            $generoFmt = ucfirst(strtolower($datos['genero']));
+            $tipoPiel = $tipoPiel !== '' ? "{$tipoPiel} ({$generoFmt})" : $generoFmt;
+        }
+
+        $sql = "UPDATE `productos`
+                SET `NombreProducto` = :nombre,
+                    `Categoria` = :categoria,
+                    `TipoPielRecomendada` = :tipo_piel,
+                    `Ingredientes Activos` = :activos,
+                    `PrecioRegular` = :precio,
+                    `StockActual` = :stock,
+                    `ImagenUrl` = :imagen
+                WHERE `IdProducto` = :id";
+
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
             ':id'        => $id,
-            ':imagen'    => $datos['imagen'] ?? '',
-            ':nombre'    => $datos['nombre'],
-            ':genero'    => $datos['genero'],
-            ':categoria' => $datos['categoria'],
-            ':tipo_piel' => $datos['tipoPiel'] ?? ($datos['tipo_piel'] ?? ''),
-            ':precio'    => $datos['precio'],
-            ':stock'     => $datos['stock']
+            ':nombre'    => $datos['nombre'] ?? '',
+            ':categoria' => $datos['categoria'] ?? '',
+            ':tipo_piel' => $tipoPiel,
+            ':activos'   => $datos['activos'] ?? ($datos['Ingredientes Activos'] ?? ''),
+            ':precio'    => (string) ($datos['precio'] ?? '0'),
+            ':stock'     => (int) ($datos['stock'] ?? 0),
+            ':imagen'    => $datos['imagen'] ?? ''
         ]);
     }
 
     public function eliminar($id) {
-        $sql = "DELETE FROM productos WHERE id = :id";
+        $sql = "DELETE FROM `productos` WHERE `IdProducto` = :id";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([':id' => $id]);
     }
@@ -82,23 +127,30 @@ class ProductoModelo {
             switch ($accion) {
                 case 'listar':
                     $genero = $_GET['genero'] ?? 'todos';
-                    echo json_encode(['ok' => true, 'data' => $this->listar($genero)]);
+                    $lista = $this->listar($genero);
+                    echo json_encode([
+                        'ok'   => true,
+                        'data' => $lista,
+                        'items'=> $lista
+                    ]);
                     break;
 
                 case 'crear':
                     $datos = $input ?? $_POST;
-                    echo json_encode(['ok' => $this->crear($datos)]);
+                    $res = $this->crear($datos);
+                    echo json_encode($res);
                     break;
 
                 case 'actualizar':
                     $datos = $input ?? $_POST;
-                    $id = (int)($datos['id'] ?? 0);
-                    echo json_encode(['ok' => $this->actualizar($id, $datos)]);
+                    $id = (int) ($datos['id'] ?? 0);
+                    $ok = $this->actualizar($id, $datos);
+                    echo json_encode(['ok' => $ok, 'id' => $id]);
                     break;
 
                 case 'eliminar':
                     $datos = $input ?? $_POST;
-                    $id = (int)($datos['id'] ?? $_GET['id'] ?? 0);
+                    $id = (int) ($datos['id'] ?? $_GET['id'] ?? 0);
                     echo json_encode(['ok' => $this->eliminar($id)]);
                     break;
 
@@ -114,3 +166,13 @@ class ProductoModelo {
 
 $productoModelo = new ProductoModelo();
 $productoModelo->manejarPeticion();
+```[cite: 10]
+
+### Pequeño ajuste en tu `AdminProductos.js`
+Como tu `ProductoModelo.php` ahora responde `{'ok': true, 'data': [...]}` al listar, asegúrate de leer `data.data` (o `Array.isArray(data) ? data : data.data`) en `sincronizarConModelo`:
+
+```javascript
+const resp = await fetch(url, opciones);
+if (!resp.ok) return null;
+const json = await resp.json();
+return Array.isArray(json) ? json : (json.data || null);
