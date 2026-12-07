@@ -366,7 +366,7 @@ function cerrarModal(idModal) {
 }
 
 function irInicio() {
-    window.location.href = "PaginaPrincipal.html";
+    window.location.href = "AdminPedidos.html";
 }
 
 function irCatalogo() {
