@@ -1,8 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const URL_MODELO = "../Modelo/gestionarPedidos.php";
 
-    // Elementos del DOM (pueden existir o no según tu HTML)
-    const selectVista = document.getElementById("selectorVista"); // 'admin' o 'usuario'
+    const selectVista = document.getElementById("selectorVista"); 
     const inputIdUsuario = document.getElementById("filtroIdUsuario");
     const contenedorFiltroUsuario = document.getElementById("contenedorFiltroUsuario");
     const inputBuscar = document.getElementById("buscarPedido");
@@ -168,13 +167,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Eventos de filtros y cambio de vista (Admin vs Usuario)
+    // Eventos de filtros y cambio de vista Admin vs Cliente
     if (selectVista) selectVista.addEventListener("change", cargarPedidos);
     if (inputIdUsuario) inputIdUsuario.addEventListener("input", cargarPedidos);
     if (inputBuscar) inputBuscar.addEventListener("input", cargarPedidos);
     if (selectEstado) selectEstado.addEventListener("change", cargarPedidos);
 
-    // Delegación de eventos en la tabla (Ver detalle / Cambiar estado en Admin)
+    // Delegación de eventos en la tabla ver detalle y Cambiar estado en Admin
     if (tbody) {
         tbody.addEventListener("change", async (e) => {
             if (!e.target.classList.contains("select-estado-pedido")) return;
@@ -221,6 +220,5 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Carga inicial al abrir la página
     cargarPedidos();
 });
