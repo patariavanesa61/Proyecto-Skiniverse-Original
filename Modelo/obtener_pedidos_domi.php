@@ -6,6 +6,9 @@ try {
     $conexion = new Conexion();
     $db = $conexion->conectar();
 
+    $estadoSolicitado = strtolower(trim($_GET['estado'] ?? 'pendiente'));
+    $filtroEntregado = ($estadoSolicitado === 'entregado');
+
     // Revisamos qué columnas existen en la tabla `usuarios` para no fallar si el nombre varía
     $colsStmt = $db->query("SHOW COLUMNS FROM `usuarios`");
     $columnasUsuarios = array_map(fn($c) => strtolower($c['Field']), $colsStmt->fetchAll(PDO::FETCH_ASSOC));
@@ -20,9 +23,16 @@ try {
                   : (in_array('direccionentrega', $columnasUsuarios, true) ? 'DireccionEntrega'
                   : (in_array('direccion_envio', $columnasUsuarios, true) ? 'Direccion_Envio' : null));
 
+    $condicionEstado = $filtroEntregado
+        ? "LOWER(TRIM(`Estado`)) = 'entregado'"
+        : "LOWER(TRIM(`Estado`)) != 'entregado'";
+
     if ($pkUsuario) {
         $selNombre = $colNombre ? "u.`{$colNombre}`" : "NULL";
         $selDir    = $colDireccion ? "u.`{$colDireccion}`" : "NULL";
+        $condicionEstadoJoin = $filtroEntregado
+            ? "LOWER(TRIM(p.Estado)) = 'entregado'"
+            : "LOWER(TRIM(p.Estado)) != 'entregado'";
 
         $sql = "SELECT
                     p.IdPedido,
@@ -34,7 +44,7 @@ try {
                     {$selDir} AS DireccionEntrega
                 FROM `pedidos` p
                 LEFT JOIN `usuarios` u ON u.`{$pkUsuario}` = p.IdUsuario
-                WHERE p.Estado != 'Entregado'
+                WHERE {$condicionEstadoJoin}
                 ORDER BY p.IdPedido DESC";
     } else {
         $sql = "SELECT
@@ -46,7 +56,7 @@ try {
                     NULL AS ClienteNombre,
                     NULL AS DireccionEntrega
                 FROM `pedidos`
-                WHERE Estado != 'Entregado'
+                WHERE {$condicionEstado}
                 ORDER BY IdPedido DESC";
     }
 

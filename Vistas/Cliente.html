@@ -421,11 +421,51 @@
             },
 
             async getOrders() {
+                const userId = currentUser?.id || DB_CONFIG?.USER_ID || 0;
+                const locales = JSON.parse(localStorage.getItem("skn_orders")) || [];
+
+                try {
+                    const query = userId
+                        ? `../Modelo/Cliente.php?accion=pedidos&idUsuario=${encodeURIComponent(userId)}`
+                        : `../Modelo/Cliente.php?accion=pedidos`;
+                    const res = await fetch(query);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const listaBD = Array.isArray(data) ? data : (data.pedidos || []);
+                        if (Array.isArray(listaBD) && listaBD.length > 0) {
+                            return listaBD.map(row => {
+                                const idNum = Number(row.IdPedido ?? row.idPedido ?? 0);
+                                const codigoFormateado = "SKN-" + String(idNum).padStart(5, "0");
+                                const localMatch = locales.find(
+                                    loc => String(loc.id) === codigoFormateado || String(loc.id) === String(idNum)
+                                );
+                                const estadoRaw = String(row.Estado ?? row.estado ?? "Pendiente").trim();
+                                const esEntregado = estadoRaw.toLowerCase() === "entregado";
+                                const fechaRaw = String(row.FechaPedido ?? row.fechaPedido ?? localMatch?.date ?? "").split(" ")[0];
+
+                                return {
+                                    id: codigoFormateado,
+                                    date: fechaRaw || new Date().toISOString().split("T")[0],
+                                    status: esEntregado ? "Entregado" : estadoRaw,
+                                    total: Number(row.Total ?? row.total ?? localMatch?.total ?? 0),
+                                    payment: localMatch?.payment || "Pago contra entrega",
+                                    items: Array.isArray(localMatch?.items) && localMatch.items.length
+                                        ? localMatch.items
+                                        : [`Pedido #${codigoFormateado}`]
+                                };
+                            });
+                        }
+                    }
+                } catch (e) {
+                    console.warn("No se pudieron cargar los pedidos desde Cliente.php:", e);
+                }
+
                 if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
                     const res = await fetch(`${DB_CONFIG.BASE_URL}/pedidos.php?usuario_id=${DB_CONFIG.USER_ID}`);
                     return await res.json();
                 }
-                return JSON.parse(localStorage.getItem("skn_orders")) || defaultOrders;
+
+                return locales.length > 0 ? locales : defaultOrders;
             },
 
             async createOrder(orderData) {
@@ -760,7 +800,7 @@
             const currentOrders = JSON.parse(localStorage.getItem("skn_orders")) || [];
             currentOrders.unshift(newOrder);
             localStorage.setItem("skn_orders", JSON.stringify(currentOrders));
-            orders = currentOrders;
+            orders = await dbService.getOrders();
 
             cart = [];
             saveCart();
@@ -770,26 +810,40 @@
             switchTab("pedidos");
             showToast("✅ ¡Pedido registrado en la base de datos!");
         }
+
         function renderOrders() {
             const list = document.getElementById("orders-list");
-            list.innerHTML = orders.map(o => `
-                <div class="order-card">
-                    <div class="order-top">
-                        <div>
-                            <strong style="font-size:16px; color:var(--primary-dark);">Pedido #${o.id}</strong>
-                            <span style="font-size:13px; color:var(--text-muted); margin-left:10px;">Fecha: ${o.date}</span>
+            if (!Array.isArray(orders) || orders.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">No tienes pedidos registrados todavía.</p>`;
+                return;
+            }
+
+            list.innerHTML = orders.map(o => {
+                const estadoNormalizado = String(o.status ?? o.Estado ?? "Pendiente").trim();
+                const esEntregado = estadoNormalizado.toLowerCase() === "entregado";
+                const textoEstado = esEntregado ? "Entregado" : estadoNormalizado;
+                const itemsTexto = Array.isArray(o.items) ? o.items.join(" • ") : String(o.items || "");
+                const fechaTexto = String(o.date ?? o.FechaPedido ?? "").split(" ")[0];
+
+                return `
+                    <div class="order-card">
+                        <div class="order-top">
+                            <div>
+                                <strong style="font-size:16px; color:var(--primary-dark);">Pedido #${o.id}</strong>
+                                <span style="font-size:13px; color:var(--text-muted); margin-left:10px;">Fecha: ${fechaTexto}</span>
+                            </div>
+                            <span class="order-badge ${esEntregado ? "status-done" : "status-process"}">${textoEstado}</span>
                         </div>
-                        <span class="order-badge ${o.status === "Entregado" ? "status-done" : "status-process"}">${o.status}</span>
+                        <div class="order-products-list">
+                            <strong>Productos:</strong> ${itemsTexto}
+                        </div>
+                        <div class="order-bottom">
+                            <span><strong>Pago:</strong> ${o.payment || "Pago contra entrega"}</span>
+                            <span style="font-size:16px; font-weight:700; color:var(--accent-purple);">Total: ${formatCOP(o.total)}</span>
+                        </div>
                     </div>
-                    <div class="order-products-list">
-                        <strong>Productos:</strong> ${o.items.join(" • ")}
-                    </div>
-                    <div class="order-bottom">
-                        <span><strong>Pago:</strong> ${o.payment}</span>
-                        <span style="font-size:16px; font-weight:700; color:var(--accent-purple);">Total: ${formatCOP(o.total)}</span>
-                    </div>
-                </div>
-            `).join("");
+                `;
+            }).join("");
         }
 
         function syncProfileUI() {
