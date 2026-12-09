@@ -131,6 +131,15 @@
 
             <div class="orders-container" id="orders-list"></div>
         </section>
+<!-- Favoritos -->
+        <section id="view-favoritos" class="view-section">
+            <div class="category-banner">
+                <h2>Mis Favoritos</h2>
+                <p>Los productos que guardaste con ♥ para ver o agregar rápido a tu carrito</p>
+            </div>
+
+            <div class="products-grid" id="favorites-grid"></div>
+        </section>
 
         <!-- Mi Perfil -->
         <section id="view-perfil" class="view-section">
@@ -596,6 +605,50 @@
             }
             localStorage.setItem("skn_favs", JSON.stringify(favorites));
             renderProducts();
+            renderFavorites();
+        }
+
+        function renderFavorites() {
+            const grid = document.getElementById("favorites-grid");
+            if (!grid) return;
+
+            const favProducts = products.filter(p => favorites.includes(p.id));
+
+            if (favProducts.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:48px 20px; background:#fff; border-radius:20px;">
+                        <p style="font-size:16px; font-weight:700; color:var(--primary-dark);">Aún no tienes productos en favoritos</p>
+                        <p style="font-size:13.5px; color:var(--text-muted); margin:6px 0 16px;">Toca el corazón en cualquier producto de la tienda para guardarlo aquí.</p>
+                        <button class="btn-primary-dark" onclick="switchTab('tienda')">Ir a la tienda</button>
+                    </div>`;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = favProducts.map(p => `
+                <article class="product-card">
+                    <div>
+                        <div class="product-img-wrap" onclick="openProductDetail(${p.id})">
+                            <img src="${p.img}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'">
+                            <span class="product-tag">${p.tag}</span>
+                            <button class="fav-btn liked" onclick="event.stopPropagation(); toggleFavorite(${p.id})" title="Quitar de favoritos">
+                                <i data-lucide="heart" width="16"></i>
+                            </button>
+                        </div>
+                        <div class="product-cat">${p.category} • ${p.audience.join(" / ")}</div>
+                        <h3 class="product-title" onclick="openProductDetail(${p.id})">${p.name}</h3>
+                        <p class="product-desc">${p.desc}</p>
+                    </div>
+                    <div class="product-footer">
+                        <span class="product-price">${formatCOP(p.price)}</span>
+                        <button class="btn-add-cart" onclick="addToCart(${p.id})">
+                            <i data-lucide="plus" width="15"></i> Agregar
+                        </button>
+                    </div>
+                </article>
+            `).join("");
+
+            if (window.lucide) lucide.createIcons();
         }
 
         function renderProducts() {
