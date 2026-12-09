@@ -248,6 +248,34 @@
             cargarPedidosDomiciliario();
         }
 
+        function obtenerTelefonoPedido(p) {
+            const desdePedido =
+                p.Telefono ??
+                p.telefono ??
+                p.Celular ??
+                p.celular ??
+                p.TelefonoCliente ??
+                p.telefono_cliente ??
+                p.UsuarioTelefono ??
+                "";
+
+            if (String(desdePedido).trim() !== "") {
+                return String(desdePedido).trim();
+            }
+
+            try {
+                const sesion = JSON.parse(localStorage.getItem("skiniverse_sesion") || "null");
+                const perfil = JSON.parse(localStorage.getItem("skn_user") || "null");
+                const telLocal =
+                    (sesion && (sesion.telefono || sesion.Telefono || sesion.celular)) ||
+                    (perfil && (perfil.phone || perfil.telefono)) ||
+                    "";
+                return String(telLocal).trim();
+            } catch (_) {
+                return "";
+            }
+        }
+
         function renderizarPedidos(lista) {
             const tbody = document.getElementById('tablaPedidosBody');
 
@@ -269,8 +297,13 @@
                 const codigo = formatearCodigo(p.IdPedido);
                 const cliente = p.ClienteNombre || `Usuario #${p.IdUsuario}`;
                 const direccion = p.DireccionEntrega || 'Sin dirección registrada';
+                const telefono = obtenerTelefonoPedido(p);
                 const total = formatearMoneda(p.Total);
                 const estado = p.Estado || 'pendiente';
+
+                const telefonoHtml = telefono
+                    ? `<a href="tel:${encodeURIComponent(telefono)}" style="color: #48336d; font-weight: 600; text-decoration: none;">📞 ${telefono}</a>`
+                    : `<span style="color: #999;">📞 Sin teléfono registrado</span>`;
 
                 const badgeEstado = vistaActual === 'entregado'
                     ? `<span style="background-color: #dcfce7; color: #166534; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">✅ ${estado}</span>`
@@ -285,7 +318,8 @@
                         <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;"><b>${codigo}</b></td>
                         <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">
                             ${cliente}<br>
-                            <small style="color: #777;">${direccion}</small>
+                            <small style="color: #777;">${direccion}</small><br>
+                            <small style="display: inline-block; margin-top: 4px; font-size: 12px;">${telefonoHtml}</small>
                         </td>
                         <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">${total}</td>
                         <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">${badgeEstado}</td>
@@ -293,6 +327,29 @@
                     </tr>
                 `;
             }).join('');
+        }
+
+        function filtrarPedidos() {
+            const termino = document.getElementById('inputBuscarPedido').value.trim().toLowerCase();
+            if (!termino) {
+                renderizarPedidos(pedidosCargados);
+                return;
+            }
+
+            const filtrados = pedidosCargados.filter(p => {
+                const codigo = formatearCodigo(p.IdPedido).toLowerCase();
+                const cliente = (p.ClienteNombre || '').toLowerCase();
+                const direccion = (p.DireccionEntrega || '').toLowerCase();
+                const telefono = obtenerTelefonoPedido(p).toLowerCase();
+                return (
+                    codigo.includes(termino) ||
+                    cliente.includes(termino) ||
+                    direccion.includes(termino) ||
+                    telefono.includes(termino)
+                );
+            });
+
+            renderizarPedidos(filtrados);
         }
 
         async function cargarPedidosDomiciliario() {
