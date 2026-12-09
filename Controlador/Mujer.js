@@ -338,33 +338,3 @@ class CatalogoMujerController {
         });
     }
 }
-
-const productosMujerIniciales = [
-    {
-        id: 201,
-        nombre: 'Espuma Limpiadora Hidratante',
-        categoria: 'Limpiadores',
-        genero: 'mujer',
-        tipoPiel: 'Todo tipo de piel',
-        activos: 'Ceramidas y glicerina',
-        precio: 36.95,
-        stock: 51,
-        imagen: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-        id: 202,
-        nombre: 'Sérum de Ácido Hialurónico',
-        categoria: 'Tratamientos',
-        genero: 'mujer',
-        tipoPiel: 'Seca / Mixta',
-        activos: 'Ácido hialurónico y B5',
-        precio: 45.00,
-        stock: 15,
-        imagen: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'
-    }
-];
-
-const controladorMujer = new CatalogoMujerController(productosMujerIniciales);
-document.addEventListener('DOMContentLoaded', () => {
-    controladorMujer.inicializar();
-});

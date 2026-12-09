@@ -131,7 +131,8 @@
 
             <div class="orders-container" id="orders-list"></div>
         </section>
-<!-- Favoritos -->
+
+        <!-- Favoritos -->
         <section id="view-favoritos" class="view-section">
             <div class="category-banner">
                 <h2>Mis Favoritos</h2>
@@ -507,6 +508,48 @@
 
         const formatCOP = (value) => "$" + Number(value).toLocaleString("es-CO");
 
+        function obtenerFavoritosUnificados() {
+            let idsGuardados = [];
+            let objetosGuardados = [];
+
+            try {
+                const rawIds = JSON.parse(localStorage.getItem("skn_favs"));
+                if (Array.isArray(rawIds)) idsGuardados = rawIds;
+            } catch (_) { }
+
+            try {
+                const rawObjs = JSON.parse(localStorage.getItem("skiniverse_favoritos"));
+                if (Array.isArray(rawObjs)) objetosGuardados = rawObjs;
+            } catch (_) { }
+
+            const mapaProductos = new Map();
+
+            (products || []).forEach(p => {
+                if (p && Number(p.id)) {
+                    mapaProductos.set(Number(p.id), p);
+                }
+            });
+
+            objetosGuardados.forEach(item => {
+                const id = Number(item?.id ?? item?.IdProducto ?? 0);
+                if (!id) return;
+
+                const normalizado = mapearProductoCliente(item);
+                if (!mapaProductos.has(id)) {
+                    mapaProductos.set(id, normalizado);
+                }
+            });
+
+            const idsCombinados = new Set([
+                ...idsGuardados.map(Number).filter(Boolean),
+                ...objetosGuardados.map(o => Number(o?.id ?? o?.IdProducto ?? 0)).filter(Boolean)
+            ]);
+
+            return Array.from(idsCombinados)
+                .map(id => mapaProductos.get(id))
+                .filter(Boolean);
+        }
+
         async function initApp() {
             products = await dbService.getProducts();
             currentUser = await dbService.getUser();
@@ -514,6 +557,7 @@
 
             syncProfileUI();
             renderProducts();
+            renderFavorites();
             renderOrders();
             updateCartUI();
             if (window.lucide) lucide.createIcons();
@@ -523,8 +567,15 @@
             document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
             document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.remove("active"));
 
-            document.getElementById(`view-${tabName}`).classList.add("active");
-            document.getElementById(`tab-${tabName}`).classList.add("active");
+            const targetSec = document.getElementById(`view-${tabName}`);
+            const targetBtn = document.getElementById(`tab-${tabName}`);
+            if (targetSec) targetSec.classList.add("active");
+            if (targetBtn) targetBtn.classList.add("active");
+
+            if (tabName === "favoritos") {
+                renderFavorites();
+            }
+
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
@@ -596,14 +647,35 @@
         }
 
         function toggleFavorite(productId) {
-            if (favorites.includes(productId)) {
-                favorites = favorites.filter(id => id !== productId);
+            const idNum = Number(productId);
+            const listaActual = obtenerFavoritosUnificados();
+            const existe = listaActual.some(p => Number(p.id) === idNum);
+
+            let nuevosFavoritos;
+            if (existe) {
+                nuevosFavoritos = listaActual.filter(p => Number(p.id) !== idNum);
                 showToast("Eliminado de favoritos");
             } else {
-                favorites.push(productId);
+                const prod = listaActual.find(p => Number(p.id) === idNum)
+                    || (products || []).find(p => Number(p.id) === idNum);
+                nuevosFavoritos = prod ? [...listaActual, prod] : listaActual;
                 showToast("Guardado en tus favoritos ♥");
             }
+
+            favorites = nuevosFavoritos.map(p => Number(p.id));
             localStorage.setItem("skn_favs", JSON.stringify(favorites));
+
+            const formatoSkiniverse = nuevosFavoritos.map(p => ({
+                id: Number(p.id),
+                nombre: p.name,
+                categoria: p.category,
+                genero: Array.isArray(p.audience) && p.audience.length === 1 ? p.audience[0].toLowerCase() : "mujer",
+                tipoPiel: Array.isArray(p.skinTypes) ? p.skinTypes.join(", ") : "Mixta",
+                precio: Number(p.price) || 0,
+                imagen: p.img
+            }));
+            localStorage.setItem("skiniverse_favoritos", JSON.stringify(formatoSkiniverse));
+
             renderProducts();
             renderFavorites();
         }
@@ -612,7 +684,8 @@
             const grid = document.getElementById("favorites-grid");
             if (!grid) return;
 
-            const favProducts = products.filter(p => favorites.includes(p.id));
+            const favProducts = obtenerFavoritosUnificados();
+            favorites = favProducts.map(p => Number(p.id));
 
             if (favProducts.length === 0) {
                 grid.innerHTML = `
@@ -635,7 +708,7 @@
                                 <i data-lucide="heart" width="16"></i>
                             </button>
                         </div>
-                        <div class="product-cat">${p.category} • ${p.audience.join(" / ")}</div>
+                        <div class="product-cat">${p.category} • ${(p.audience || ["Mujer", "Hombre"]).join(" / ")}</div>
                         <h3 class="product-title" onclick="openProductDetail(${p.id})">${p.name}</h3>
                         <p class="product-desc">${p.desc}</p>
                     </div>

@@ -82,18 +82,29 @@ class LoginSkiniverse {
     }
 
     #completarIngreso(datosSesion) {
-        this.#sesion.guardar(datosSesion);
+        const telefonoLimpio = datosSesion.telefono ?? datosSesion.Telefono ?? "";
+        const tipoPielLimpio = datosSesion.tipoPiel ?? datosSesion.tipo_piel ?? datosSesion.TipoPiel ?? "Mixta";
+        const direccionLimpia = datosSesion.direccion ?? datosSesion.Direccion ?? "";
 
-        const anterior = JSON.parse(localStorage.getItem("skn_user")) || {};
+        const sesionCompleta = {
+            ...datosSesion,
+            telefono: telefonoLimpio,
+            tipoPiel: tipoPielLimpio,
+            direccion: direccionLimpia
+        };
+
+        this.#sesion.guardar(sesionCompleta);
+
         const perfilCliente = {
-            id: datosSesion.id ?? anterior.id ?? 1,
-            name: datosSesion.nombre || anterior.name || "Usuario",
-            email: datosSesion.email || anterior.email || "",
-            phone: datosSesion.telefono || anterior.phone || "+57 310 456 7890",
-            skinType: datosSesion.tipoPiel || datosSesion.tipo_piel || anterior.skinType || "Mixta",
-            address: datosSesion.direccion || anterior.address || "Calle 12 # 45 - 20, Apto 302",
+            id: datosSesion.id ?? 1,
+            name: datosSesion.nombre || "Usuario",
+            email: datosSesion.email || "",
+            phone: telefonoLimpio,
+            skinType: tipoPielLimpio,
+            address: direccionLimpia,
             rol: datosSesion.rol || "cliente"
         };
+
         localStorage.setItem("skn_user", JSON.stringify(perfilCliente));
 
         this.#mostrarMensaje(datosSesion.mensajeBienvenida || "¡Bienvenid@ a Skiniverse!", "exito");
@@ -158,6 +169,9 @@ class LoginSkiniverse {
                 id: usuario.id ?? null,
                 nombre: usuario.nombre || validacion.email.split("@")[0],
                 email: usuario.email || validacion.email,
+                telefono: usuario.telefono ?? usuario.Telefono ?? "",
+                tipoPiel: usuario.tipoPiel ?? usuario.TipoPiel ?? "Mixta",
+                direccion: usuario.direccion ?? usuario.Direccion ?? "",
                 rol: usuario.rol || "cliente",
                 proveedor: usuario.proveedor || "credenciales",
                 mensajeBienvenida: data.mensaje || "¡Bienvenid@ a Skiniverse!"

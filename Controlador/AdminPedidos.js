@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const URL_MODELO = "../Modelo/gestionarPedidos.php";
 
+
     const selectVista = document.getElementById("selectorVista"); 
     const inputIdUsuario = document.getElementById("filtroIdUsuario");
     const contenedorFiltroUsuario = document.getElementById("contenedorFiltroUsuario");
@@ -16,6 +17,37 @@ document.addEventListener("DOMContentLoaded", () => {
     const statEnProceso = document.getElementById("pedidosEnProcesoCount") || document.getElementById("pendientesCount");
     const statCompletados = document.getElementById("pedidosCompletadosCount") || document.getElementById("completadosCount");
     const statCancelados = document.getElementById("pedidosCanceladosCount");
+    const nombreAdminEl = document.getElementById("nombreAdmin");
+    const avatarAdminEl = document.getElementById("avatarAdmin");
+    const etiquetaPerfilEl = document.getElementById("etiquetaPerfil");
+
+    function obtenerIniciales(nombre) {
+        const partes = String(nombre || "").trim().split(/\s+/).filter(Boolean);
+        if (partes.length === 0) return "US";
+        if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+        return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    }
+
+    async function cargarUsuarioActual() {
+        try {
+            const resp = await fetch("../Modelo/obtenerUsuarioActual.php", {
+                credentials: "same-origin"
+            });
+            const data = await resp.json();
+
+            if (!data.ok) return;
+
+            const nombreMostrar = data.nombre || data.name || "Usuario";
+            if (nombreAdminEl) nombreAdminEl.textContent = nombreMostrar;
+            if (avatarAdminEl) avatarAdminEl.textContent = obtenerIniciales(nombreMostrar);
+            if (etiquetaPerfilEl && data.rol) {
+                etiquetaPerfilEl.textContent =
+                    data.rol.charAt(0).toUpperCase() + data.rol.slice(1);
+            }
+        } catch (error) {
+            console.error("Error obteniendo usuario actual:", error);
+        }
+    };
 
     function obtenerVistaActual() {
         return selectVista ? selectVista.value : "admin";
@@ -224,6 +256,6 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         });
     }
-
+    cargarUsuarioActual();
     cargarPedidos();
 });
