@@ -56,6 +56,11 @@ class ProductoModelo {
             $tipoPiel = $tipoPiel !== '' ? "{$tipoPiel} ({$generoFmt})" : $generoFmt;
         }
 
+        $imagen = $datos['imagen'] ?? '';
+        if (strlen($imagen) > 255) {
+            $imagen = '';
+        }
+
         $sql = "INSERT INTO `productos`
                     (`NombreProducto`, `Categoria`, `TipoPielRecomendada`, `Ingredientes Activos`, `PrecioRegular`, `StockActual`, `ImagenUrl`)
                 VALUES
@@ -66,10 +71,10 @@ class ProductoModelo {
             ':nombre'    => $datos['nombre'] ?? '',
             ':categoria' => $datos['categoria'] ?? '',
             ':tipo_piel' => $tipoPiel,
-            ':activos'   => $datos['activos'] ?? ($datos['Ingredientes Activos'] ?? ''),
+            ':activos'   => $datos['activos'] ?? ($datos['Ingredientes Activos'] ?? 'Fórmula dermatológica Skiniverse'),
             ':precio'    => (string) ($datos['precio'] ?? '0'),
             ':stock'     => (int) ($datos['stock'] ?? 0),
-            ':imagen'    => $datos['imagen'] ?? ''
+            ':imagen'    => $imagen
         ]);
 
         return [
@@ -83,6 +88,11 @@ class ProductoModelo {
         if (!empty($datos['genero']) && stripos($tipoPiel, $datos['genero']) === false) {
             $generoFmt = ucfirst(strtolower($datos['genero']));
             $tipoPiel = $tipoPiel !== '' ? "{$tipoPiel} ({$generoFmt})" : $generoFmt;
+        }
+
+        $imagen = $datos['imagen'] ?? '';
+        if (strlen($imagen) > 255) {
+            $imagen = '';
         }
 
         $sql = "UPDATE `productos`
@@ -101,10 +111,10 @@ class ProductoModelo {
             ':nombre'    => $datos['nombre'] ?? '',
             ':categoria' => $datos['categoria'] ?? '',
             ':tipo_piel' => $tipoPiel,
-            ':activos'   => $datos['activos'] ?? ($datos['Ingredientes Activos'] ?? ''),
+            ':activos'   => $datos['activos'] ?? ($datos['Ingredientes Activos'] ?? 'Fórmula dermatológica Skiniverse'),
             ':precio'    => (string) ($datos['precio'] ?? '0'),
             ':stock'     => (int) ($datos['stock'] ?? 0),
-            ':imagen'    => $datos['imagen'] ?? ''
+            ':imagen'    => $imagen
         ]);
     }
 
@@ -129,9 +139,9 @@ class ProductoModelo {
                     $genero = $_GET['genero'] ?? 'todos';
                     $lista = $this->listar($genero);
                     echo json_encode([
-                        'ok'   => true,
-                        'data' => $lista,
-                        'items'=> $lista
+                        'ok'    => true,
+                        'data'  => $lista,
+                        'items' => $lista
                     ]);
                     break;
 
@@ -166,13 +176,3 @@ class ProductoModelo {
 
 $productoModelo = new ProductoModelo();
 $productoModelo->manejarPeticion();
-```[cite: 10]
-
-### Pequeño ajuste en tu `AdminProductos.js`
-Como tu `ProductoModelo.php` ahora responde `{'ok': true, 'data': [...]}` al listar, asegúrate de leer `data.data` (o `Array.isArray(data) ? data : data.data`) en `sincronizarConModelo`:
-
-```javascript
-const resp = await fetch(url, opciones);
-if (!resp.ok) return null;
-const json = await resp.json();
-return Array.isArray(json) ? json : (json.data || null);

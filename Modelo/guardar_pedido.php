@@ -12,13 +12,12 @@ if (!is_array($input)) {
     $input = $_POST;
 }
 
-$direccion = trim($input['direccionEntrega'] ?? '');
-$total = floatval($input['total'] ?? 0);
-$idUsuario = intval($input['idUsuario'] ?? 0);
+$total = floatval(preg_replace('/[^\d.]/', '', (string) ($input['total'] ?? 0)));
+$idUsuario = intval($input['idUsuario'] ?? $input['usuario_id'] ?? 0);
 
-if ($direccion === '' || $total <= 0) {
+if ($total <= 0) {
     http_response_code(400);
-    echo json_encode(["ok" => false, "error" => "Falta la dirección de entrega o el total es inválido"]);
+    echo json_encode(["ok" => false, "error" => "El total del pedido es inválido"]);
     exit;
 }
 
@@ -41,10 +40,17 @@ if ($idUsuario <= 0) {
     if ($resUser && $rowUser = $resUser->fetch_assoc()) {
         $idUsuario = intval($rowUser['idUsuario']);
     } else {
+        $nombreDemo = "Cliente Demo";
         $correoDemo = "cliente.demo@skiniverse.local";
         $claveDemo = password_hash("123456", PASSWORD_DEFAULT);
-        $stmtUser = $conn->prepare("INSERT INTO `usuarios` (`Correo`, `Contraseña`, `Rol`, `FechaDeRegistro`) VALUES (?, ?, 'Cliente', NOW())");
-        $stmtUser->bind_param("ss", $correoDemo, $claveDemo);
+        $stmtUser = $conn->prepare("INSERT INTO `usuarios` (`Nombre`, `Correo`, `Contraseña`, `Rol`, `FechaDeRegistro`) VALUES (?, ?, ?, 'Cliente', NOW())");
+        if (!$stmtUser) {
+            $stmtUser = $conn->prepare("INSERT INTO `usuarios` (`Correo`, `Contraseña`, `Rol`, `FechaDeRegistro`) VALUES (?, ?, 'Cliente', NOW())");
+            $stmtUser->bind_param("ss", $correoDemo, $claveDemo);
+        } else {
+            $stmtUser->bind_param("sss", $nombreDemo, $correoDemo, $claveDemo);
+        }
+
         if (!$stmtUser->execute()) {
             http_response_code(500);
             echo json_encode(["ok" => false, "error" => "No se pudo crear usuario de prueba: " . $stmtUser->error]);
@@ -58,7 +64,7 @@ if ($idUsuario <= 0) {
 }
 
 $estadoInicial = "Pendiente";
-$stmt = $conn->prepare("INSERT INTO `pedidos` (`IdUsuario`, `Total`, `DireccionEntrega`, `Estado`, `FechaPedido`) VALUES (?, ?, ?, ?, NOW())");
+$stmt = $conn->prepare("INSERT INTO `pedidos` (`IdUsuario`, `Total`, `Estado`, `FechaPedido`) VALUES (?, ?, ?, NOW())");
 if (!$stmt) {
     http_response_code(500);
     echo json_encode(["ok" => false, "error" => "Error al preparar consulta: " . $conn->error]);
@@ -66,7 +72,7 @@ if (!$stmt) {
     exit;
 }
 
-$stmt->bind_param("idss", $idUsuario, $total, $direccion, $estadoInicial);
+$stmt->bind_param("ids", $idUsuario, $total, $estadoInicial);
 
 if ($stmt->execute()) {
     $idPedido = $conn->insert_id;

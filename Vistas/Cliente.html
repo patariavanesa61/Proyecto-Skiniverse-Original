@@ -65,7 +65,6 @@
                 <span class="cart-badge" id="cart-count">0</span>
             </button>
 
-
             <button class="user-chip" onclick="switchTab('perfil')">
                 <div class="user-avatar" id="nav-avatar">ML</div>
                 <span id="nav-username">María López</span>
@@ -79,7 +78,7 @@
     <!-- Contenido Principal -->
     <main class="container">
 
-        <!-- Tienda/ Catálogo -->
+        <!-- Tienda / Catálogo -->
         <section id="view-tienda" class="view-section active">
             <div class="hero-banner">
                 <div class="hero-content">
@@ -132,8 +131,8 @@
 
             <div class="orders-container" id="orders-list"></div>
         </section>
-        <!--Mi perfil-->
 
+        <!-- Mi Perfil -->
         <section id="view-perfil" class="view-section">
             <div class="profile-grid">
                 <aside class="profile-card">
@@ -195,7 +194,6 @@
                     </form>
                 </div>
             </div>
-            <div 
         </section>
 
     </main>
@@ -231,8 +229,6 @@
             </div>
         </div>
     </div>
-
-
 
     <!-- MODAL CONFIRMACIÓN DE PEDIDO -->
     <div class="modal-overlay" id="checkout-modal">
@@ -290,66 +286,6 @@
                 img: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80",
                 desc: "Minimiza poros, unifica el tono y aporta luminosidad inmediata sin sensación grasa.",
                 actives: "Niacinamida 10%, Extracto de Rosa Damascena, Ácido Hialurónico."
-            },
-            {
-                id: 2,
-                name: "Crema Hidratante Botanique Calm",
-                category: "Hidratantes",
-                audience: ["Mujer"],
-                skinTypes: ["Seca", "Sensible", "Mixta"],
-                price: 74500,
-                tag: "Piel Sensible",
-                img: "https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=600&q=80",
-                desc: "Hidratación profunda de 24 horas con centella asiática y ceramidas reparadoras.",
-                actives: "Centella Asiática, Ceramidas NP, Escualano Vegetal."
-            },
-            {
-                id: 3,
-                name: "Protector Solar Oil Control FPS 50+",
-                category: "Protección Solar",
-                audience: ["Hombre", "Mujer"],
-                skinTypes: ["Grasa", "Mixta", "Normal"],
-                price: 62000,
-                tag: "Toque Seco",
-                img: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80",
-                desc: "Alta protección UVA/UVB con acabado mate invisible y cero residuo blanco.",
-                actives: "Filtros Fotoestables, Sílice Matificante, Vitamina E."
-            },
-            {
-                id: 4,
-                name: "Gel Limpiador Suave Aminoácidos",
-                category: "Limpiadores",
-                audience: ["Hombre", "Mujer"],
-                skinTypes: ["Mixta", "Sensible", "Grasa", "Seca", "Normal"],
-                price: 49900,
-                tag: "Nuevo",
-                img: "https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=600&q=80",
-                desc: "Limpia impurezas y exceso de sebo respetando la barrera natural de tu piel.",
-                actives: "Complejo de Aminoácidos, Pantenol B5, Alantoína."
-            },
-            {
-                id: 5,
-                name: "Sérum Ácido Hialurónico Triple Peso",
-                category: "Sérums",
-                audience: ["Mujer", "Hombre"],
-                skinTypes: ["Seca", "Mixta", "Normal"],
-                price: 71000,
-                tag: "Hidratación",
-                img: "https://images.unsplash.com/photo-1617897903246-719242758050?auto=format&fit=crop&w=600&q=80",
-                desc: "Rellena líneas finas de deshidratación y devuelve elasticidad al rostro.",
-                actives: "Ácido Hialurónico 2%, Beta-Glucano, Agua Termal."
-            },
-            {
-                id: 6,
-                name: "Gel Hidratante Refresh Men Control",
-                category: "Hidratantes",
-                audience: ["Hombre"],
-                skinTypes: ["Grasa", "Mixta", "Normal"],
-                price: 65000,
-                tag: "Fórmula Ligera",
-                img: "https://images.unsplash.com/photo-1629198688000-71f23e745b6e?auto=format&fit=crop&w=600&q=80",
-                desc: "Textura acuosa de absorción ultrarrápida ideal para después del afeitado.",
-                actives: "Zinc PCA, Aloe Vera Orgánico, Niacinamida 5%."
             }
         ];
 
@@ -381,22 +317,63 @@
             }
         ];
 
+        function mapearProductoCliente(item) {
+            const precioNum = Number(String(item.precio ?? item.PrecioRegular ?? 0).replace(/[^\d.]/g, "")) || 0;
+            const pielTexto = item.tipoPiel || item.TipoPielRecomendada || "Mixta";
+            const skinTypes = pielTexto
+                .split(",")
+                .map(s => s.replace(/\(.*\)/, "").trim())
+                .filter(Boolean);
+
+            const genero = (item.genero || "").toLowerCase();
+            const audience = genero === "hombre"
+                ? ["Hombre"]
+                : (genero === "mujer" ? ["Mujer"] : ["Mujer", "Hombre"]);
+
+            const imagenRaw = item.imagen || item.ImagenUrl || "";
+            const imgSegura = imagenRaw && imagenRaw.trim() !== ""
+                ? imagenRaw
+                : "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80";
+
+            return {
+                id: Number(item.id ?? item.IdProducto ?? 0),
+                name: item.nombre || item.NombreProducto || "Producto Skiniverse",
+                category: item.categoria || item.Categoria || "General",
+                audience,
+                skinTypes: skinTypes.length ? skinTypes : ["Mixta"],
+                price: precioNum,
+                tag: item.categoria || item.Categoria || "Skiniverse",
+                img: imgSegura,
+                desc: `Ideal para piel ${pielTexto}.`,
+                actives: item.activos || item["Ingredientes Activos"] || "Fórmula Skiniverse"
+            };
+        }
+
         const dbService = {
             async getProducts() {
-                if (DB_CONFIG.USE_BACKEND) {
+                try {
+                    const res = await fetch("../Modelo/ProductoModelo.php?accion=listar");
+                    if (res.ok) {
+                        const json = await res.json();
+                        const lista = Array.isArray(json) ? json : (json.data || json.items || []);
+                        if (Array.isArray(lista)) {
+                            const normalizados = lista.map(mapearProductoCliente);
+                            localStorage.setItem("skn_products", JSON.stringify(normalizados));
+                            return normalizados;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("No se pudo consultar ProductoModelo.php:", e);
+                }
+
+                if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
                     const res = await fetch(`${DB_CONFIG.BASE_URL}/productos.php`);
                     return await res.json();
                 }
+
                 return JSON.parse(localStorage.getItem("skn_products")) || defaultProducts;
             },
 
-            async getUser() {
-                if (DB_CONFIG.USE_BACKEND) {
-                    const res = await fetch(`${DB_CONFIG.BASE_URL}/usuario.php?id=${DB_CONFIG.USER_ID}`);
-                    return await res.json();
-                }
-                return JSON.parse(localStorage.getItem("skn_user")) || defaultUser;
-            },
             async getUser() {
                 const sesionRaw = localStorage.getItem("skiniverse_sesion");
                 const userRaw = localStorage.getItem("skn_user");
@@ -412,7 +389,7 @@
                     address: sesion.direccion || savedUser?.address || defaultUser.address
                 } : (savedUser || defaultUser);
 
-                if (DB_CONFIG.USE_BACKEND) {
+                if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
                     try {
                         const res = await fetch(`${DB_CONFIG.BASE_URL}/usuario.php?id=${baseDesdeSesion.id}`);
                         if (res.ok) {
@@ -435,7 +412,7 @@
             },
 
             async updateUser(userData) {
-                if (DB_CONFIG.USE_BACKEND) {
+                if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
                     await fetch(`${DB_CONFIG.BASE_URL}/usuario.php`, {
                         method: "PUT",
                         headers: { "Content-Type": "application/json" },
@@ -447,7 +424,7 @@
             },
 
             async getOrders() {
-                if (DB_CONFIG.USE_BACKEND) {
+                if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
                     const res = await fetch(`${DB_CONFIG.BASE_URL}/pedidos.php?usuario_id=${DB_CONFIG.USER_ID}`);
                     return await res.json();
                 }
@@ -455,7 +432,7 @@
             },
 
             async createOrder(orderData) {
-                if (DB_CONFIG.USE_BACKEND) {
+                if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
                     const res = await fetch(`${DB_CONFIG.BASE_URL}/pedidos.php`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -515,24 +492,20 @@
         });
 
         function selectAudienceOption(option) {
-            document.getElementById("option-dropdown-menu").classList.remove("open");
+            const menu = document.getElementById("option-dropdown-menu");
+            if (menu) menu.classList.remove("open");
 
-            if (option === "Escaneo Facial") {
-                document.getElementById("scan-modal").classList.add("open");
-                return;
+            const routes = {
+                "Todos los perfiles": "Cliente.html",
+                "Hombre": "Hombre.html",
+                "Mujer": "Mujer.html",
+                "Escaneo Facial": "EscaneoFacial.html"
+            };
+
+            const targetUrl = routes[option];
+            if (targetUrl) {
+                window.location.href = targetUrl;
             }
-
-            selectedAudience = option;
-            scanRecommendedSkin = null;
-            document.getElementById("choose-option-label").textContent = option;
-
-            const subtitle = document.getElementById("active-filter-subtitle");
-            subtitle.textContent = option === "Elige una opción"
-                ? "Elige tus productos favoritos o filtra según tu perfil y escaneo facial"
-                : `Mostrando fórmulas recomendadas para: ${option}`;
-
-            switchTab("tienda");
-            renderProducts();
         }
 
         function runFacialScan() {
@@ -581,13 +554,14 @@
                 favorites.push(productId);
                 showToast("Guardado en tus favoritos ♥");
             }
-            localStorage.setItem("skn_favoritos", JSON.stringify(favorites));
+            localStorage.setItem("skn_favs", JSON.stringify(favorites));
             renderProducts();
         }
 
         function renderProducts() {
             const grid = document.getElementById("products-grid");
-            const query = document.getElementById("search-input").value.toLowerCase().trim();
+            if (!grid) return;
+            const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
 
             const filtered = products.filter(p => {
                 const matchCat = selectedCategory === "Todos" || p.category === selectedCategory;
@@ -599,38 +573,38 @@
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
-          <div>
-            <p>No encontramos productos con esos filtros</p>
-            <p>Prueba limpiando la búsqueda o seleccionando "Todos".</p>
-            <button class="btn-primary-dark" onclick="resetFilters()">Restablecer filtros</button>
-          </div>`;
+                    <div style="grid-column:1/-1; text-align:center; padding:48px 20px; background:#fff; border-radius:20px;">
+                        <p style="font-size:16px; font-weight:700; color:var(--primary-dark);">No encontramos productos con esos filtros</p>
+                        <p style="font-size:13.5px; color:var(--text-muted); margin:6px 0 16px;">Prueba limpiando la búsqueda o seleccionando "Todos".</p>
+                        <button class="btn-primary-dark" onclick="resetFilters()">Restablecer filtros</button>
+                    </div>`;
                 return;
             }
 
             grid.innerHTML = filtered.map(p => {
                 const isLiked = favorites.includes(p.id);
                 return `
-          <article class="product-card">
-            <div>
-              <div class="product-img-wrap" onclick="openProductDetail(${p.id})">
-                <img src="${p.img}" alt="${p.name}">
-                <span class="product-tag">${p.tag}</span>
-                <button class="fav-btn ${isLiked ? "liked" : ""}" onclick="event.stopPropagation(); toggleFavorite(${p.id})" title="Favorito">
-                  <i data-lucide="heart" width="16"></i>
-                </button>
-              </div>
-              <div class="product-cat">${p.category} • ${p.audience.join(" / ")}</div>
-              <h3 class="product-title" onclick="openProductDetail(${p.id})">${p.name}</h3>
-              <p class="product-desc">${p.desc}</p>
-            </div>
-            <div class="product-footer">
-              <span class="product-price">${formatCOP(p.price)}</span>
-              <button class="btn-add-cart" onclick="addToCart(${p.id})">
-                <i data-lucide="plus" width="15"></i> Agregar
-              </button>
-            </div>
-          </article>
-        `;
+                    <article class="product-card">
+                        <div>
+                            <div class="product-img-wrap" onclick="openProductDetail(${p.id})">
+                                <img src="${p.img}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'">
+                                <span class="product-tag">${p.tag}</span>
+                                <button class="fav-btn ${isLiked ? "liked" : ""}" onclick="event.stopPropagation(); toggleFavorite(${p.id})" title="Favorito">
+                                    <i data-lucide="heart" width="16"></i>
+                                </button>
+                            </div>
+                            <div class="product-cat">${p.category} • ${p.audience.join(" / ")}</div>
+                            <h3 class="product-title" onclick="openProductDetail(${p.id})">${p.name}</h3>
+                            <p class="product-desc">${p.desc}</p>
+                        </div>
+                        <div class="product-footer">
+                            <span class="product-price">${formatCOP(p.price)}</span>
+                            <button class="btn-add-cart" onclick="addToCart(${p.id})">
+                                <i data-lucide="plus" width="15"></i> Agregar
+                            </button>
+                        </div>
+                    </article>
+                `;
             }).join("");
 
             if (window.lucide) lucide.createIcons();
@@ -652,21 +626,21 @@
             if (!p) return;
 
             document.getElementById("detail-modal-body").innerHTML = `
-        <button onclick="document.getElementById('detail-modal').classList.remove('open')">✕</button>
-        <img src="${p.img}" alt="${p.name}">
-        <div class="product-cat">${p.category} • Ideal para piel ${p.skinTypes.join(", ")}</div>
-        <h2>${p.name}</h2>
-        <p>${p.desc}</p>
-        <div>
-          <strong>Activos principales:</strong> ${p.actives}
-        </div>
-        <div>
-          <span>${formatCOP(p.price)}</span>
-          <button class="btn-primary-dark" onclick="addToCart(${p.id}); document.getElementById('detail-modal').classList.remove('open');">
-            Agregar al carrito
-          </button>
-        </div>
-      `;
+                <button onclick="document.getElementById('detail-modal').classList.remove('open')" style="position:absolute; top:16px; right:16px; background:#f1f5f9; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer;">✕</button>
+                <img src="${p.img}" alt="${p.name}" style="width:100%; height:220px; object-fit:cover; border-radius:16px; margin-bottom:16px;">
+                <div class="product-cat">${p.category} • Ideal para piel ${p.skinTypes.join(", ")}</div>
+                <h2 style="color:var(--primary-dark); margin:4px 0 10px;">${p.name}</h2>
+                <p style="font-size:14px; color:var(--text-muted); line-height:1.55; margin-bottom:14px;">${p.desc}</p>
+                <div style="background:#f8f7fc; padding:12px 14px; border-radius:12px; font-size:13px; margin-bottom:18px;">
+                    <strong>Activos principales:</strong> ${p.actives}
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:22px; font-weight:700; color:var(--primary-dark);">${formatCOP(p.price)}</span>
+                    <button class="btn-primary-dark" onclick="addToCart(${p.id}); document.getElementById('detail-modal').classList.remove('open');">
+                        Agregar al carrito
+                    </button>
+                </div>
+            `;
             document.getElementById("detail-modal").classList.add("open");
         }
 
@@ -709,7 +683,7 @@
             countBadge.textContent = totalItems;
 
             if (cart.length === 0) {
-                container.innerHTML = `<p>Tu carrito está vacío.</p>`;
+                container.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin-top:40px; font-size:14px;">Tu carrito está vacío.</p>`;
                 totalEl.textContent = "$0";
                 return;
             }
@@ -720,19 +694,19 @@
                 if (!p) return "";
                 totalPrice += p.price * item.qty;
                 return `
-          <div class="cart-item">
-            <img src="${p.img}" alt="${p.name}">
-            <div>
-              <div>${p.name}</div>
-              <div>${formatCOP(p.price)}</div>
-              <div class="qty-controls">
-                <button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button>
-                <span>${item.qty}</span>
-                <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
-              </div>
-            </div>
-          </div>
-        `;
+                    <div class="cart-item">
+                        <img src="${p.img}" alt="${p.name}">
+                        <div style="flex:1;">
+                            <div style="font-size:13.5px; font-weight:700; color:var(--primary-dark);">${p.name}</div>
+                            <div style="font-size:13px; color:var(--accent-purple); font-weight:600;">${formatCOP(p.price)}</div>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button>
+                                <span style="font-size:13px; font-weight:700;">${item.qty}</span>
+                                <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
             }).join("");
 
             totalEl.textContent = formatCOP(totalPrice);
@@ -762,17 +736,34 @@
                 return `${item.qty}x ${p.name}`;
             });
 
+            const resp = await fetch("../Modelo/guardar_pedido.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    idUsuario: currentUser?.id || 0,
+                    total: total
+                })
+            });
+
+            const data = await resp.json();
+            if (!resp.ok || !data.ok) {
+                showToast(data.error || "No se pudo guardar el pedido en la base de datos");
+                return;
+            }
+
             const newOrder = {
-                id: "SKN-" + Math.floor(1100 + Math.random() * 8900),
+                id: "SKN-" + String(data.idPedido).padStart(5, "0"),
                 date: new Date().toISOString().split("T")[0],
-                status: "En preparación",
+                status: data.estado || "Pendiente",
                 total: total,
                 payment: document.getElementById("payment-method").value,
                 items: itemDescriptions
             };
 
-            await dbService.createOrder(newOrder);
-            orders = await dbService.getOrders();
+            const currentOrders = JSON.parse(localStorage.getItem("skn_orders")) || [];
+            currentOrders.unshift(newOrder);
+            localStorage.setItem("skn_orders", JSON.stringify(currentOrders));
+            orders = currentOrders;
 
             cart = [];
             saveCart();
@@ -780,29 +771,28 @@
             syncProfileUI();
             renderOrders();
             switchTab("pedidos");
-            showToast("✅ ¡Pedido registrado!");
+            showToast("✅ ¡Pedido registrado en la base de datos!");
         }
-
         function renderOrders() {
             const list = document.getElementById("orders-list");
             list.innerHTML = orders.map(o => `
-        <div class="order-card">
-          <div class="order-top">
-            <div>
-              <strong>Pedido #${o.id}</strong>
-              <span>Fecha: ${o.date}</span>
-            </div>
-            <span class="order-badge ${o.status === "Entregado" ? "status-done" : "status-process"}">${o.status}</span>
-          </div>
-          <div class="order-products-list">
-            <strong>Productos:</strong> ${o.items.join(" • ")}
-          </div>
-          <div class="order-bottom">
-            <span><strong>Pago:</strong> ${o.payment}</span>
-            <span>Total: ${formatCOP(o.total)}</span>
-          </div>
-        </div>
-      `).join("");
+                <div class="order-card">
+                    <div class="order-top">
+                        <div>
+                            <strong style="font-size:16px; color:var(--primary-dark);">Pedido #${o.id}</strong>
+                            <span style="font-size:13px; color:var(--text-muted); margin-left:10px;">Fecha: ${o.date}</span>
+                        </div>
+                        <span class="order-badge ${o.status === "Entregado" ? "status-done" : "status-process"}">${o.status}</span>
+                    </div>
+                    <div class="order-products-list">
+                        <strong>Productos:</strong> ${o.items.join(" • ")}
+                    </div>
+                    <div class="order-bottom">
+                        <span><strong>Pago:</strong> ${o.payment}</span>
+                        <span style="font-size:16px; font-weight:700; color:var(--accent-purple);">Total: ${formatCOP(o.total)}</span>
+                    </div>
+                </div>
+            `).join("");
         }
 
         function syncProfileUI() {

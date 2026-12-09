@@ -1,6 +1,32 @@
 let filtroActual = 'todos';
 
-document.addEventListener("DOMContentLoaded", () => {
+function normalizarCatalogoItem(item) {
+    return {
+        id: Number(item.id ?? item.IdProducto ?? Date.now()),
+        imagen: item.imagen || item.ImagenUrl || 'https://via.placeholder.com/200',
+        nombre: item.nombre || item.NombreProducto || '',
+        categoria: item.categoria || item.Categoria || 'General',
+        tipoPiel: item.tipoPiel || item.TipoPielRecomendada || 'Todo tipo de piel',
+        activos: item.activos || item['Ingredientes Activos'] || '',
+        precio: parseFloat(String(item.precio ?? item.PrecioRegular ?? 0).replace(/[^\d.]/g, '')) || 0,
+        stock: parseInt(item.stock ?? item.StockActual ?? 0, 10) || 0
+    };
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const res = await fetch('../Modelo/ProductoModelo.php?accion=listar');
+        if (res.ok) {
+            const json = await res.json();
+            const lista = Array.isArray(json) ? json : (json.data || json.items || []);
+            if (Array.isArray(lista) && lista.length > 0) {
+                localStorage.setItem('skiniverse_productos', JSON.stringify(lista.map(normalizarCatalogoItem)));
+            }
+        }
+    } catch (_) {
+        // Si no hay conexión, usa lo guardado en localStorage
+    }
+
     if (!localStorage.getItem('skiniverse_productos')) {
         const productosIniciales = [
             { id: 1, imagen: 'https://via.placeholder.com/200', nombre: 'Limpiadores de espuma', categoria: 'Limpiadores', tipoPiel: 'Todo tipo de piel', activos: 'Espuma Facial', precio: 37.00, stock: 51 },
@@ -8,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ];
         localStorage.setItem('skiniverse_productos', JSON.stringify(productosIniciales));
     }
+
     actualizarContadores();
     poblarSelectorCategorias();
     renderizarCatalogo();
@@ -15,6 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function poblarSelectorCategorias() {
     const select = document.getElementById('selectCategoria');
+    if (!select) return;
     let productos = JSON.parse(localStorage.getItem('skiniverse_productos')) || [];
 
     const categoriasUnicas = [...new Set(productos.map(p => p.categoria ? p.categoria.trim() : 'General'))];

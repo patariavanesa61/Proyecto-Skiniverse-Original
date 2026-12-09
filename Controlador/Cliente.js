@@ -1,4 +1,3 @@
-
 const defaultProducts = [
   {
     id: 1,
@@ -102,9 +101,51 @@ const defaultOrders = [
   }
 ];
 
+function mapearProductoCliente(item) {
+  const precioNum = Number(String(item.precio ?? item.PrecioRegular ?? 0).replace(/[^\d.]/g, "")) || 0;
+  const pielTexto = item.tipoPiel || item.TipoPielRecomendada || "Mixta";
+  const skinTypes = pielTexto
+    .split(",")
+    .map(s => s.replace(/\(.*\)/, "").trim())
+    .filter(Boolean);
+
+  const genero = (item.genero || "").toLowerCase();
+  const audience = genero === "hombre"
+    ? ["Hombre"]
+    : (genero === "mujer" ? ["Mujer"] : ["Mujer", "Hombre"]);
+
+  return {
+    id: Number(item.id ?? item.IdProducto ?? 0),
+    name: item.nombre || item.NombreProducto || "Producto Skiniverse",
+    category: item.categoria || item.Categoria || "Sérums",
+    audience,
+    skinTypes: skinTypes.length ? skinTypes : ["Mixta"],
+    price: precioNum,
+    tag: item.categoria || item.Categoria || "Skiniverse",
+    img: item.imagen || item.ImagenUrl || "https://via.placeholder.com/300",
+    desc: `Ideal para piel ${pielTexto}.`,
+    actives: item.activos || item["Ingredientes Activos"] || "Fórmula Skiniverse"
+  };
+}
+
 const dbService = {
   async getProducts() {
-    if (DB_CONFIG.USE_BACKEND) {
+    try {
+      const res = await fetch("../Modelo/ProductoModelo.php?accion=listar");
+      if (res.ok) {
+        const json = await res.json();
+        const lista = Array.isArray(json) ? json : (json.data || json.items || []);
+        if (Array.isArray(lista) && lista.length > 0) {
+          const normalizados = lista.map(mapearProductoCliente);
+          localStorage.setItem("skn_products", JSON.stringify(normalizados));
+          return normalizados;
+        }
+      }
+    } catch (_) {
+      // Si falla la red, usa respaldo local
+    }
+
+    if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
       const res = await fetch(`${DB_CONFIG.BASE_URL}/productos.php`);
       return await res.json();
     }
@@ -112,7 +153,7 @@ const dbService = {
   },
 
   async getUser() {
-    if (DB_CONFIG.USE_BACKEND) {
+    if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
       const res = await fetch(`${DB_CONFIG.BASE_URL}/usuario.php?id=${DB_CONFIG.USER_ID}`);
       return await res.json();
     }
@@ -120,7 +161,7 @@ const dbService = {
   },
 
   async updateUser(userData) {
-    if (DB_CONFIG.USE_BACKEND) {
+    if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
       await fetch(`${DB_CONFIG.BASE_URL}/usuario.php`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -132,7 +173,7 @@ const dbService = {
   },
 
   async getOrders() {
-    if (DB_CONFIG.USE_BACKEND) {
+    if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
       const res = await fetch(`${DB_CONFIG.BASE_URL}/pedidos.php?usuario_id=${DB_CONFIG.USER_ID}`);
       return await res.json();
     }
@@ -140,7 +181,7 @@ const dbService = {
   },
 
   async createOrder(orderData) {
-    if (DB_CONFIG.USE_BACKEND) {
+    if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
       const res = await fetch(`${DB_CONFIG.BASE_URL}/pedidos.php`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -215,6 +256,7 @@ function selectAudienceOption(option) {
     window.location.href = targetUrl;
   }
 }
+
 function runFacialScan() {
   const statusText = document.getElementById("scan-status-text");
   const subText = document.getElementById("scan-sub-text");

@@ -110,9 +110,13 @@ function normalizarProducto(item) {
 }
 
 async function cargarProductos() {
-    const desdeBD = await sincronizarConModelo('listar');
-    if (Array.isArray(desdeBD) && desdeBD.length > 0) {
-        productos = desdeBD.map(normalizarProducto);
+    const resp = await sincronizarConModelo('listar');
+    const lista = Array.isArray(resp)
+        ? resp
+        : (resp && (Array.isArray(resp.data) ? resp.data : resp.items));
+
+    if (Array.isArray(lista)) {
+        productos = lista.map(normalizarProducto);
         guardarEnStorage();
         return;
     }
@@ -124,21 +128,9 @@ async function cargarProductos() {
         guardados = [];
     }
 
-    if (!Array.isArray(guardados) || guardados.length === 0) {
-        productos = [...productosPorDefecto];
-        guardarEnStorage();
-        return;
-    }
-
-    const mapa = new Map(guardados.map(p => [Number(p.id), normalizarProducto(p)]));
-    productosPorDefecto.forEach(def => {
-        if (!mapa.has(Number(def.id))) {
-            mapa.set(Number(def.id), def);
-        }
-    });
-
-    productos = Array.from(mapa.values());
-    guardarEnStorage();
+    productos = Array.isArray(guardados) && guardados.length > 0
+        ? guardados.map(normalizarProducto)
+        : [...productosPorDefecto];
 }
 
 function guardarEnStorage() {
@@ -162,10 +154,13 @@ async function sincronizarConModelo(accion, payload = {}) {
             : RUTA_MODELO_PRODUCTO;
 
         const resp = await fetch(url, opciones);
-        if (!resp.ok) return null;
-        return await resp.json();
-    } catch (_) {
-        return null;
+        const data = await resp.json();
+        if (!resp.ok) {
+            return { ok: false, mensaje: data.mensaje || `Error HTTP ${resp.status}` };
+        }
+        return data;
+    } catch (err) {
+        return { ok: false, mensaje: err.message || 'Error de conexión con el servidor' };
     }
 }
 
@@ -313,19 +308,19 @@ async function guardarProducto(e) {
     const existente = id ? productos.find(p => Number(p.id) === Number(id)) : null;
 
     const urlEscrita = document.getElementById('imagenUrl').value.trim();
-    let imagenFinal = IMAGEN_POR_DEFECTO;
+    let imagenFinal = '';
 
-    if (imagenTemporalDataUrl) {
-        imagenFinal = imagenTemporalDataUrl;
-    } else if (urlEscrita) {
+    if (urlEscrita) {
         imagenFinal = urlEscrita;
-    } else if (existente && existente.imagen) {
+    } else if (imagenTemporalDataUrl && imagenTemporalDataUrl.length <= 255) {
+        imagenFinal = imagenTemporalDataUrl;
+    } else if (existente && existente.imagen && existente.imagen.length <= 255) {
         imagenFinal = existente.imagen;
     }
 
     const productoActualizado = {
         id: id ? Number(id) : Date.now(),
-        imagen: imagenFinal,
+        imagen: imagenFinal || IMAGEN_POR_DEFECTO,
         nombre: document.getElementById('nombre').value.trim(),
         genero: document.getElementById('genero').value.toLowerCase(),
         categoria: document.getElementById('categoria').value.trim(),
@@ -335,14 +330,27 @@ async function guardarProducto(e) {
         stock: parseInt(document.getElementById('stock').value, 10)
     };
 
+    const payloadBD = {
+        ...productoActualizado,
+        imagen: imagenFinal
+    };
+
     if (id) {
+        const resp = await sincronizarConModelo('actualizar', payloadBD);
+        if (!resp || resp.ok === false) {
+            alert(resp?.mensaje || 'No se pudo actualizar el producto en la base de datos.');
+            return;
+        }
+        if (resp.id) productoActualizado.id = Number(resp.id);
         const index = productos.findIndex(p => Number(p.id) === Number(id));
         if (index !== -1) productos[index] = productoActualizado;
-        const resp = await sincronizarConModelo('actualizar', productoActualizado);
-        if (resp && resp.id) productoActualizado.id = Number(resp.id);
     } else {
-        const resp = await sincronizarConModelo('crear', productoActualizado);
-        if (resp && resp.id) productoActualizado.id = Number(resp.id);
+        const resp = await sincronizarConModelo('crear', payloadBD);
+        if (!resp || resp.ok === false) {
+            alert(resp?.mensaje || 'No se pudo guardar el producto en la base de datos.');
+            return;
+        }
+        if (resp.id) productoActualizado.id = Number(resp.id);
         productos.push(productoActualizado);
     }
 
@@ -353,8 +361,12 @@ async function guardarProducto(e) {
 
 async function eliminarProducto(id) {
     if (confirm('¿Estás seguro de eliminar este producto del inventario?')) {
+        const resp = await sincronizarConModelo('eliminar', { id });
+        if (!resp || resp.ok === false) {
+            alert(resp?.mensaje || 'No se pudo eliminar el producto en la base de datos.');
+            return;
+        }
         productos = productos.filter(p => Number(p.id) !== Number(id));
-        await sincronizarConModelo('eliminar', { id });
         guardarEnStorage();
         renderizarTabla();
     }

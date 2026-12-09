@@ -72,7 +72,6 @@
         }
     </style>
 </head>
-
 <body>
     <!-- BARRA LATERAL -->
     <div class="sidebar">
@@ -241,6 +240,63 @@
     </div>
 
     <script src="../Controlador/AdminPedidos.js"></script>
+    <script>
+document.addEventListener("DOMContentLoaded", () => {
+    let sesion = null;
+    let perfil = null;
+
+    try {
+        sesion = JSON.parse(localStorage.getItem("skiniverse_sesion") || "null");
+    } catch (_) {
+        sesion = null;
+    }
+
+    try {
+        perfil = JSON.parse(localStorage.getItem("skn_user") || "null");
+    } catch (_) {
+        perfil = null;
+    }
+
+    const nombreUsuario =
+        (sesion && (sesion.nombre || sesion.Nombre || sesion.name)) ||
+        (perfil && (perfil.name || perfil.nombre)) ||
+        "Domiciliario";
+
+    const rolUsuario =
+        (sesion && (sesion.rol || sesion.Rol)) ||
+        (perfil && perfil.rol) ||
+        "Domiciliario Activo";
+
+    const partes = String(nombreUsuario).trim().split(/\s+/).filter(Boolean);
+    const iniciales = partes.length >= 2
+        ? (partes[0][0] + partes[1][0]).toUpperCase()
+        : (partes[0] ? partes[0].slice(0, 2).toUpperCase() : "D");
+
+    // Actualiza avatar y textos tanto en DomiciliarioPedidos.html como en AdminPedidos.html
+    const avatarEl = document.querySelector(".user-profile .avatar");
+    if (avatarEl) {
+        avatarEl.textContent = iniciales;
+    }
+
+    const nombreDomiEl = document.querySelector(".user-profile .user-info h4");
+    if (nombreDomiEl) {
+        nombreDomiEl.textContent = nombreUsuario;
+    }
+
+    const rolDomiEl = document.querySelector(".user-profile .user-info p, #etiquetaPerfil");
+    if (rolDomiEl) {
+        const rolFormateado = String(rolUsuario).toLowerCase() === "domiciliario"
+            ? "Domiciliario Activo"
+            : rolUsuario;
+        rolDomiEl.textContent = rolFormateado;
+    }
+
+    const nombreAdminEl = document.getElementById("nombreAdmin");
+    if (nombreAdminEl) {
+        nombreAdminEl.textContent = nombreUsuario;
+    }
+});
+</script>
 </body>
 
 </html>

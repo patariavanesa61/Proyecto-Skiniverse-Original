@@ -37,7 +37,12 @@ try {
     $stmt->execute([$correo]);
     $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$usuario || empty($usuario['Contraseña']) || !password_verify($password, (string) $usuario['Contraseña'])) {
+    $hashGuardado = (string) ($usuario['Contraseña'] ?? '');
+    $passwordValida = $usuario
+        && $hashGuardado !== ''
+        && (password_verify($password, $hashGuardado) || hash_equals($hashGuardado, $password));
+
+    if (!$passwordValida) {
         echo json_encode([
             'ok' => false,
             'mensaje' => 'No estás registrada o el correo y contraseña no coinciden. Regístrate primero.'
@@ -45,12 +50,17 @@ try {
         exit;
     }
 
+    $rolNormalizado = strtolower(trim((string) ($usuario['Rol'] ?? 'cliente')));
+    if ($rolNormalizado === '') {
+        $rolNormalizado = 'cliente';
+    }
+
     session_regenerate_id(true);
     $_SESSION['usuario'] = [
         'id'     => (int) $usuario['idUsuario'],
         'nombre' => $usuario['Nombre'],
         'correo' => $usuario['Correo'],
-        'rol'    => $usuario['Rol'] ?? 'cliente',
+        'rol'    => $rolNormalizado,
     ];
 
     echo json_encode([
@@ -60,10 +70,11 @@ try {
             'id'        => (int) $usuario['idUsuario'],
             'nombre'    => $usuario['Nombre'],
             'email'     => $usuario['Correo'],
-            'rol'       => $usuario['Rol'] ?? 'cliente',
+            'rol'       => $rolNormalizado,
             'proveedor' => 'credenciales',
         ],
     ]);
 } catch (Throwable $e) {
+    http_response_code(500);
     echo json_encode(['ok' => false, 'mensaje' => 'Error del servidor: ' . $e->getMessage()]);
 }

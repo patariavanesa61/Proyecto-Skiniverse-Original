@@ -38,6 +38,7 @@ class LoginSkiniverse {
     #endpointLogin;
     #rutaPrincipal;
     #rutaAdmin;
+    #rutaDomiciliario;
 
     constructor({
         formId = "FormuLogin",
@@ -46,6 +47,7 @@ class LoginSkiniverse {
         mensajeId = "mensajeEstado",
         rutaPrincipal = "./Cliente.html",
         rutaAdmin = "./AdminPedidos.html",
+        rutaDomiciliario = "./DomiciliarioPedidos.html",
         endpointLogin = "../Modelo/LoginUsuario.php"
     } = {}) {
         this.#form = document.getElementById(formId);
@@ -55,6 +57,7 @@ class LoginSkiniverse {
         this.#sesion = new SesionSkiniverse();
         this.#rutaPrincipal = rutaPrincipal;
         this.#rutaAdmin = rutaAdmin;
+        this.#rutaDomiciliario = rutaDomiciliario;
         this.#endpointLogin = endpointLogin;
     }
 
@@ -78,27 +81,34 @@ class LoginSkiniverse {
         return { ok: true, email: correo, password };
     }
 
-   #completarIngreso(datosSesion) {
-    this.#sesion.guardar(datosSesion);
+    #completarIngreso(datosSesion) {
+        this.#sesion.guardar(datosSesion);
 
-    const anterior = JSON.parse(localStorage.getItem("skn_user")) || {};
-    const perfilCliente = {
-        id: datosSesion.id ?? anterior.id ?? 1,
-        name: datosSesion.nombre || anterior.name || "Usuario",
-        email: datosSesion.email || anterior.email || "",
-        phone: datosSesion.telefono || anterior.phone || "+57 310 456 7890",
-        skinType: datosSesion.tipoPiel || datosSesion.tipo_piel || anterior.skinType || "Mixta",
-        address: datosSesion.direccion || anterior.address || "Calle 12 # 45 - 20, Apto 302",
-        rol: datosSesion.rol || "cliente"
-    };
-    localStorage.setItem("skn_user", JSON.stringify(perfilCliente));
+        const anterior = JSON.parse(localStorage.getItem("skn_user")) || {};
+        const perfilCliente = {
+            id: datosSesion.id ?? anterior.id ?? 1,
+            name: datosSesion.nombre || anterior.name || "Usuario",
+            email: datosSesion.email || anterior.email || "",
+            phone: datosSesion.telefono || anterior.phone || "+57 310 456 7890",
+            skinType: datosSesion.tipoPiel || datosSesion.tipo_piel || anterior.skinType || "Mixta",
+            address: datosSesion.direccion || anterior.address || "Calle 12 # 45 - 20, Apto 302",
+            rol: datosSesion.rol || "cliente"
+        };
+        localStorage.setItem("skn_user", JSON.stringify(perfilCliente));
 
-    this.#mostrarMensaje(datosSesion.mensajeBienvenida || "¡Bienvenid@ a Skiniverse!", "exito");
+        this.#mostrarMensaje(datosSesion.mensajeBienvenida || "¡Bienvenid@ a Skiniverse!", "exito");
 
-    const rolNormalizado = String(datosSesion.rol || "cliente").trim().toLowerCase();
-    const destino = rolNormalizado === "admin" ? this.#rutaAdmin : this.#rutaPrincipal;
-    window.location.href = destino;
-}
+        const rolNormalizado = String(datosSesion.rol || "cliente").trim().toLowerCase();
+
+        let destino = this.#rutaPrincipal;
+        if (rolNormalizado === "admin" || rolNormalizado === "administrador") {
+            destino = this.#rutaAdmin;
+        } else if (rolNormalizado === "domiciliario" || rolNormalizado === "domi") {
+            destino = this.#rutaDomiciliario;
+        }
+
+        window.location.href = destino;
+    }
 
     async #manejarLoginCorreo(evento) {
         evento.preventDefault();

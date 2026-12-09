@@ -104,10 +104,3 @@ if ($method === "DELETE") {
     echo json_encode(["ok" => true]);
     exit;
 }
-```[cite: 10]
-
-### Detalles a tener en cuenta con tu estructura
-* **Precios en `VARCHAR`:** Como `PrecioRegular` es `VARCHAR 100`, si guardas `"68900"` (sin puntos ni signo `$`) es más fácil calcular totales en el carrito y en el panel admin[cite: 10].
-* **Rutas de imágenes:** Si en `ImagenUrl` guardas rutas relativas como `../img/serum.jpg` o `assets/serum.jpg`, asegúrate de que coincidan con cómo abres `Cliente.html` y `AdminProductos.html` en Laragon[cite: 5, 9, 10].
-
-¿Quieres que conectemos también el formulario de **+ Agregar Producto / Editar** de `AdminProductos.html` o la tabla `usuarios` / `pedidos`?
