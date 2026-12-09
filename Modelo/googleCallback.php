@@ -1,8 +1,9 @@
-// Validación de inicio de sesión con Google y registro en la base de datos Skiniverse
-
 <?php
 session_start();
 require_once __DIR__ . '/../config/Conexion.php';
+
+$conexion = new Conexion();
+$pdo = $conexion->conectar();
 
 $clientId = "954896025303-bj9atg3e6d5qrpjpe5ig702b9t2rou7m.apps.googleusercontent.com";
 $clientSecret = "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";
@@ -87,5 +88,12 @@ $_SESSION['correo'] = $correo;
 $_SESSION['nombre'] = $nombre;
 $_SESSION['rol'] = $rol;
 
-header("Location: ../Vistas/PaginaPrincipal.html");
+$rolUsuario = strtolower($_SESSION['rol'] ?? 'cliente');
+if ($rolUsuario === 'admin') {
+    header("Location: ../Vistas/AdminPedidos.html");
+} else {
+    header("Location: ../Vistas/Cliente.html");
+}
 exit;
+
+// Validación de inicio de sesión con Google y registro en la base de datos Skiniverse
