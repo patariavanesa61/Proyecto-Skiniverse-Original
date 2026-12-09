@@ -375,40 +375,37 @@
             },
 
             async getUser() {
-                const sesionRaw = localStorage.getItem("skiniverse_sesion");
-                const userRaw = localStorage.getItem("skn_user");
-                const sesion = sesionRaw ? JSON.parse(sesionRaw) : null;
-                const savedUser = userRaw ? JSON.parse(userRaw) : null;
+                try {
+                    const res = await fetch("../Modelo/obtenerUsuarioActual.php");
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.ok) {
+                            const sesionRaw = localStorage.getItem("skiniverse_sesion");
+                            const userRaw = localStorage.getItem("skn_user");
+                            const previo = (userRaw ? JSON.parse(userRaw) : null) || (sesionRaw ? JSON.parse(sesionRaw) : null) || defaultUser;
 
-                const baseDesdeSesion = sesion ? {
-                    id: sesion.id ?? savedUser?.id ?? 1,
-                    name: sesion.nombre || sesion.name || savedUser?.name || defaultUser.name,
-                    email: sesion.email || savedUser?.email || defaultUser.email,
-                    phone: sesion.telefono || savedUser?.phone || defaultUser.phone,
-                    skinType: sesion.tipoPiel || sesion.tipo_piel || savedUser?.skinType || defaultUser.skinType,
-                    address: sesion.direccion || savedUser?.address || defaultUser.address
-                } : (savedUser || defaultUser);
+                            const actualizado = {
+                                ...previo,
+                                id: data.id,
+                                name: data.name,
+                                email: data.email
+                            };
 
-                if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
-                    try {
-                        const res = await fetch(`${DB_CONFIG.BASE_URL}/usuario.php?id=${baseDesdeSesion.id}`);
-                        if (res.ok) {
-                            const data = await res.json();
-                            if (data && (data.name || data.nombre)) {
-                                const combinado = {
-                                    ...data,
-                                    name: baseDesdeSesion.name || data.name || data.nombre
-                                };
-                                localStorage.setItem("skn_user", JSON.stringify(combinado));
-                                return combinado;
-                            }
+                            localStorage.setItem("skn_user", JSON.stringify(actualizado));
+                            localStorage.setItem("skiniverse_sesion", JSON.stringify({
+                                ...(sesionRaw ? JSON.parse(sesionRaw) : {}),
+                                id: data.id,
+                                nombre: data.name,
+                                email: data.email
+                            }));
+                            return actualizado;
                         }
-                    } catch (e) {
-                        console.warn("Usando datos de sesión local:", e);
                     }
+                } catch (e) {
+                    console.warn("No se pudo consultar obtenerUsuarioActual.php:", e);
                 }
 
-                return baseDesdeSesion;
+                return defaultUser;
             },
 
             async updateUser(userData) {

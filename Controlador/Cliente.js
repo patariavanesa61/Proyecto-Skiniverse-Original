@@ -153,6 +153,24 @@ const dbService = {
   },
 
   async getUser() {
+    try {
+      const res = await fetch("../Modelo/obtenerUsuarioActual.php");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok) {
+          const previo = JSON.parse(localStorage.getItem("skn_user")) || defaultUser;
+          const actualizado = {
+            ...previo,
+            id: data.id,
+            name: data.name,
+            email: data.email
+          };
+          localStorage.setItem("skn_user", JSON.stringify(actualizado));
+          return actualizado;
+        }
+      }
+    } catch (_) {}
+
     if (typeof DB_CONFIG !== "undefined" && DB_CONFIG.USE_BACKEND) {
       const res = await fetch(`${DB_CONFIG.BASE_URL}/usuario.php?id=${DB_CONFIG.USER_ID}`);
       return await res.json();
