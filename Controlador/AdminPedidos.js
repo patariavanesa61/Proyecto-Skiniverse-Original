@@ -13,8 +13,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const statTotal = document.getElementById("totalPedidosCount");
     const statMonto = document.getElementById("montoTotalPedidos");
-    const statPendientes = document.getElementById("pendientesCount");
-    const statCompletados = document.getElementById("completadosCount");
+    const statEnProceso = document.getElementById("pedidosEnProcesoCount") || document.getElementById("pendientesCount");
+    const statCompletados = document.getElementById("pedidosCompletadosCount") || document.getElementById("completadosCount");
+    const statCancelados = document.getElementById("pedidosCanceladosCount");
 
     function obtenerVistaActual() {
         return selectVista ? selectVista.value : "admin";
@@ -65,15 +66,18 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!stats) return;
         if (statTotal) statTotal.textContent = stats.totalPedidos ?? 0;
         if (statMonto) statMonto.textContent = formatearMoneda(stats.montoTotal ?? 0);
-        if (statPendientes) statPendientes.textContent = stats.pendientes ?? 0;
+        if (statEnProceso) statEnProceso.textContent = stats.enProceso ?? stats.pendientes ?? 0;
         if (statCompletados) statCompletados.textContent = stats.completados ?? 0;
+        if (statCancelados) statCancelados.textContent = stats.cancelados ?? 0;
     }
 
     function botonVerDetalle(pedido) {
+        const nombreCliente = pedido.Cliente || (`Usuario #${pedido.IdUsuario}`);
         return `
             <button type="button" class="btn-ver-detalle btn-ver-pedido"
                 data-id="${pedido.IdPedido}"
                 data-usuario="${pedido.IdUsuario}"
+                data-cliente="${nombreCliente}"
                 data-fecha="${pedido.FechaPedido}"
                 data-total="${pedido.Total}"
                 data-estado="${pedido.Estado}">
@@ -96,6 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         tbody.innerHTML = pedidos.map((pedido) => {
+            const nombreCliente = pedido.Cliente || (`Usuario #${pedido.IdUsuario}`);
             const accionesHtml = vista === "admin"
                 ? `
                     <div class="d-flex justify-content-center gap-2 align-items-center">
@@ -113,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return `
                 <tr>
                     <td class="fw-bold">#${pedido.IdPedido}</td>
-                    <td>Usuario #${pedido.IdUsuario}</td>
+                    <td>${nombreCliente}</td>
                     <td>${pedido.FechaPedido}</td>
                     <td>${formatearMoneda(pedido.Total)}</td>
                     <td>${badgeEstado(pedido.Estado)}</td>
@@ -209,10 +214,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const btn = e.target.closest(".btn-ver-pedido");
             if (!btn) return;
 
-            const { id, usuario, fecha, total, estado } = btn.dataset;
+            const { id, usuario, cliente, fecha, total, estado } = btn.dataset;
             alert(
                 `Detalle del Pedido #${id}\n` +
-                `Usuario: #${usuario}\n` +
+                `Cliente: ${cliente || ("Usuario #" + usuario)}\n` +
                 `Fecha: ${fecha}\n` +
                 `Total: ${formatearMoneda(total)}\n` +
                 `Estado: ${estado}`
