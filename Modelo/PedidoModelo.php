@@ -108,7 +108,7 @@ class PedidoModelo
 
     public function actualizarEstado(int $idPedido, string $nuevoEstado): bool
     {
-        $permitidos = ['Pendiente', 'En proceso', 'Completado', 'Cancelado'];
+        $permitidos = ['Pendiente', 'En proceso', 'Completado', 'Cancelado', 'pendiente', 'entregado'];
         if ($idPedido <= 0 || !in_array($nuevoEstado, $permitidos, true)) {
             return false;
         }

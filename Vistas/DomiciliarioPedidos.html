@@ -102,8 +102,12 @@
                 <p>Portal de Domiciliarios</p>
             </div>
             <ul class="nav-menu">
-                <li class="active"><a href="DomiciliarioPedidos.html">📦 Pedidos Disponibles</a></li>
-                <li><a href="#" onclick="alert('Próximamente: Historial de mis entregas')">📋 Mis Entregas</a></li>
+                <li id="navDisponibles" class="active">
+                    <a href="#" onclick="cambiarVistaDomi('pendiente', event)">📦 Pedidos Disponibles</a>
+                </li>
+                <li id="navMisEntregas">
+                    <a href="#" onclick="cambiarVistaDomi('entregado', event)">📋 Mis Entregas</a>
+                </li>
             </ul>
         </div>
         <div class="sidebar-footer">
@@ -140,8 +144,8 @@
         <div class="page-header"
             style="background: white; padding: 25px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
             <div>
-                <h1 style="font-size: 22px; color: #261742;">Gestión de Entregas</h1>
-                <p style="font-size: 13px; color: #777;">Revisa los pedidos listos, acéptalos y sube tu evidencia
+                <h1 id="tituloSeccionDomi" style="font-size: 22px; color: #261742;">Gestión de Entregas</h1>
+                <p id="subtituloSeccionDomi" style="font-size: 13px; color: #777;">Revisa los pedidos listos, acéptalos y sube tu evidencia
                     fotográfica al entregar.</p>
             </div>
         </div>
@@ -155,7 +159,7 @@
                         <th style="padding: 15px 20px; font-size: 13px; color: #555;">Cliente / Dirección</th>
                         <th style="padding: 15px 20px; font-size: 13px; color: #555;">Total a Cobrar</th>
                         <th style="padding: 15px 20px; font-size: 13px; color: #555;">Estado Actual</th>
-                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Acciones del Domiciliario</th>
+                        <th id="thUltimaColumna" style="padding: 15px 20px; font-size: 13px; color: #555;">Acciones del Domiciliario</th>
                     </tr>
                 </thead>
                 <tbody id="tablaPedidosBody">
@@ -205,6 +209,7 @@
     <script>
         let pedidosCargados = [];
         let pedidoSeleccionado = null;
+        let vistaActual = 'pendiente'; // 'pendiente' | 'entregado'
 
         function formatearCodigo(idPedido) {
             return `#SKN-${String(idPedido).padStart(5, '0')}`;
@@ -218,14 +223,43 @@
             });
         }
 
+        function cambiarVistaDomi(nuevaVista, e) {
+            if (e) e.preventDefault();
+            vistaActual = nuevaVista;
+
+            document.getElementById('navDisponibles').classList.toggle('active', vistaActual === 'pendiente');
+            document.getElementById('navMisEntregas').classList.toggle('active', vistaActual === 'entregado');
+
+            const titulo = document.getElementById('tituloSeccionDomi');
+            const subtitulo = document.getElementById('subtituloSeccionDomi');
+            const thUltima = document.getElementById('thUltimaColumna');
+
+            if (vistaActual === 'entregado') {
+                titulo.textContent = 'Mis Entregas Realizadas';
+                subtitulo.textContent = 'Historial de pedidos entregados exitosamente.';
+                thUltima.textContent = 'Fecha de Pedido';
+            } else {
+                titulo.textContent = 'Gestión de Entregas';
+                subtitulo.textContent = 'Revisa los pedidos listos, acéptalos y sube tu evidencia fotográfica al entregar.';
+                thUltima.textContent = 'Acciones del Domiciliario';
+            }
+
+            document.getElementById('inputBuscarPedido').value = '';
+            cargarPedidosDomiciliario();
+        }
+
         function renderizarPedidos(lista) {
             const tbody = document.getElementById('tablaPedidosBody');
 
             if (!Array.isArray(lista) || lista.length === 0) {
+                const mensajeVacio = vistaActual === 'entregado'
+                    ? 'Aún no tienes entregas registradas en tu historial.'
+                    : 'No hay pedidos pendientes por entregar en este momento.';
+
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="5" style="padding: 20px; text-align: center; color: #777;">
-                            No hay pedidos pendientes por entregar en este momento.
+                            ${mensajeVacio}
                         </td>
                     </tr>`;
                 return;
@@ -236,7 +270,15 @@
                 const cliente = p.ClienteNombre || `Usuario #${p.IdUsuario}`;
                 const direccion = p.DireccionEntrega || 'Sin dirección registrada';
                 const total = formatearMoneda(p.Total);
-                const estado = p.Estado || 'Pendiente';
+                const estado = p.Estado || 'pendiente';
+
+                const badgeEstado = vistaActual === 'entregado'
+                    ? `<span style="background-color: #dcfce7; color: #166534; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">✅ ${estado}</span>`
+                    : `<span style="background-color: #fef3c7; color: #92400e; padding: 5px 12px; border-radius: 20px; font-size: 12px;">🛵 ${estado}</span>`;
+
+                const ultimaColumna = vistaActual === 'entregado'
+                    ? `<span style="color: #475569; font-size: 13px;">📅 ${p.FechaPedido || 'Entregado'}</span>`
+                    : `<button onclick="abrirModalEvidencia(${p.IdPedido}, '${codigo}')" style="background: #48336d; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; color: white; font-size: 12px; font-weight: 600;">📸 Subir Evidencia y Finalizar</button>`;
 
                 return `
                     <tr>
@@ -246,12 +288,8 @@
                             <small style="color: #777;">${direccion}</small>
                         </td>
                         <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">${total}</td>
-                        <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">
-                            <span style="background-color: #fef3c7; color: #92400e; padding: 5px 12px; border-radius: 20px; font-size: 12px;">🛵 ${estado}</span>
-                        </td>
-                        <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">
-                            <button onclick="abrirModalEvidencia(${p.IdPedido}, '${codigo}')" style="background: #48336d; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; color: white; font-size: 12px; font-weight: 600;">📸 Subir Evidencia y Finalizar</button>
-                        </td>
+                        <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">${badgeEstado}</td>
+                        <td style="padding: 15px 20px; border-bottom: 1px solid #f1f0f5;">${ultimaColumna}</td>
                     </tr>
                 `;
             }).join('');
@@ -260,7 +298,7 @@
         async function cargarPedidosDomiciliario() {
             const tbody = document.getElementById('tablaPedidosBody');
             try {
-                const resp = await fetch('../Modelo/obtener_pedidos_domi.php');
+                const resp = await fetch(`../Modelo/obtener_pedidos_domi.php?estado=${vistaActual}`);
                 const data = await resp.json();
 
                 if (!data.ok) {
@@ -308,11 +346,46 @@
             pedidoSeleccionado = null;
         }
 
-        function guardarEntrega(e) {
+        async function guardarEntrega(e) {
             e.preventDefault();
-            alert(`¡Entrega del pedido ${pedidoSeleccionado?.codigo || ''} registrada con éxito!`);
-            cerrarModalEvidencia();
-            cargarPedidosDomiciliario();
+
+            if (!pedidoSeleccionado || !pedidoSeleccionado.IdPedido) {
+                alert("No se identificó el pedido seleccionado.");
+                return;
+            }
+
+            const fotoInput = document.getElementById('fotoEvidencia');
+            const obsInput = document.getElementById('obsEntrega');
+            const nuevoEstado = 'entregado';
+
+            const formData = new FormData();
+            formData.append('accion', 'actualizar_estado');
+            formData.append('idPedido', pedidoSeleccionado.IdPedido);
+            formData.append('estado', nuevoEstado);
+            formData.append('observaciones', obsInput ? obsInput.value.trim() : '');
+
+            if (fotoInput && fotoInput.files && fotoInput.files[0]) {
+                formData.append('fotoEvidencia', fotoInput.files[0]);
+            }
+
+            try {
+                const resp = await fetch('../Modelo/gestionarPedidos.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await resp.json();
+
+                if (!resp.ok || !data.ok) {
+                    throw new Error(data.mensaje || data.error || 'No se pudo actualizar el estado del pedido.');
+                }
+
+                alert(`¡Entrega del pedido ${pedidoSeleccionado.codigo} registrada con éxito!`);
+                cerrarModalEvidencia();
+                await cargarPedidosDomiciliario();
+            } catch (err) {
+                console.error('Error al registrar entrega:', err);
+                alert('Error al guardar la entrega: ' + err.message);
+            }
         }
 
         document.getElementById('inputBuscarPedido').addEventListener('input', filtrarPedidos);
