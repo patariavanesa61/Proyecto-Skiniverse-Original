@@ -7,53 +7,6 @@ const IMAGEN_RESPALDO_HOMBRE =
         <path d="M150 48 C150 48, 108 102, 108 132 C108 155 126.8 174 150 174 C173.2 174 192 155 192 132 C192 102, 150 48, 150 48 Z" fill="#38bdf8"/>
     </svg>`);
 
-const catalogoHombreDatos = [
-    {
-        id: 101,
-        imagen: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaEotLk_r_o-HjcdAspW__FNnuLxeCFoHoIe2fZ3jDXQ&s=10',
-        nombre: 'Gel Limpiador Control Grasa',
-        categoria: 'Limpiadores',
-        genero: 'hombre',
-        tipoPiel: 'Grasa / Mixta',
-        activos: 'Ácido salicílico y carbón',
-        precio: 34.00,
-        stock: 25
-    },
-    {
-        id: 102,
-        imagen: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyvUVCtcifWk-77I_rxIElanAonJE8RZk-qS7i12UWwQ&s',
-        nombre: 'Bálsamo Calmante Post-Afeitado',
-        categoria: 'Post-Afeitado',
-        genero: 'hombre',
-        tipoPiel: 'Todo tipo de piel',
-        activos: 'Aloe vera y pantenol',
-        precio: 39.00,
-        stock: 18
-    },
-    {
-        id: 103,
-        imagen: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSj2K_d6EnJguC8lkFb-dVliAVkTt59rOC_mFeEaus9aw&s=10',
-        nombre: 'Crema Hidratante Toque Mate',
-        categoria: 'Hidratantes',
-        genero: 'hombre',
-        tipoPiel: 'Normal / Grasa',
-        activos: 'Niacinamida y ácido hialurónico',
-        precio: 42.00,
-        stock: 20
-    },
-    {
-        id: 104,
-        imagen: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlP5p6bEVPHhm3GSNkNXPaS89mosS67Suei0kt6whMXQ&s',
-        nombre: 'Protector Solar Fluido Invisible SPF 50+',
-        categoria: 'Protección Solar',
-        genero: 'hombre',
-        tipoPiel: 'Todo tipo de piel',
-        activos: 'Filtros UVA/UVB y vitamina E',
-        precio: 48.00,
-        stock: 30
-    }
-];
-
 let filtroHombreActual = 'todos';
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -8,74 +8,7 @@ const IMAGEN_POR_DEFECTO =
         <path d="M30 14 C30 14, 18 29, 18 37 C18 43.6 23.4 49 30 49 C36.6 49 42 43.6 42 37 C42 29, 30 14, 30 14 Z" fill="#38bdf8"/>
     </svg>`);
 
-const productosPorDefecto = [
-    {
-        id: 101,
-        imagen: IMAGEN_POR_DEFECTO,
-        nombre: 'Gel Limpiador Control Grasa',
-        genero: 'hombre',
-        categoria: 'Limpiadores',
-        tipoPiel: 'Grasa / Mixta',
-        activos: 'Ácido salicílico y carbón',
-        precio: 34.00,
-        stock: 25
-    },
-    {
-        id: 102,
-        imagen: IMAGEN_POR_DEFECTO,
-        nombre: 'Bálsamo Calmante Post-Afeitado',
-        genero: 'hombre',
-        categoria: 'Post-Afeitado',
-        tipoPiel: 'Todo tipo de piel',
-        activos: 'Aloe vera y pantenol',
-        precio: 39.00,
-        stock: 18
-    },
-    {
-        id: 103,
-        imagen: IMAGEN_POR_DEFECTO,
-        nombre: 'Crema Hidratante Toque Mate',
-        genero: 'hombre',
-        categoria: 'Hidratantes',
-        tipoPiel: 'Normal / Grasa',
-        activos: 'Niacinamida y ácido hialurónico',
-        precio: 42.00,
-        stock: 20
-    },
-    {
-        id: 104,
-        imagen: IMAGEN_POR_DEFECTO,
-        nombre: 'Protector Solar Fluido Invisible SPF 50+',
-        genero: 'hombre',
-        categoria: 'Protección Solar',
-        tipoPiel: 'Todo tipo de piel',
-        activos: 'Filtros UVA/UVB y vitamina E',
-        precio: 48.00,
-        stock: 30
-    },
-    {
-        id: 201,
-        imagen: IMAGEN_POR_DEFECTO,
-        nombre: 'Espuma Limpiadora Hidratante',
-        genero: 'mujer',
-        categoria: 'Limpiadores',
-        tipoPiel: 'Todo tipo de piel',
-        activos: 'Ceramidas y glicerina',
-        precio: 36.95,
-        stock: 51
-    },
-    {
-        id: 202,
-        imagen: IMAGEN_POR_DEFECTO,
-        nombre: 'Sérum de Ácido Hialurónico',
-        genero: 'mujer',
-        categoria: 'Tratamientos',
-        tipoPiel: 'Seca / Mixta',
-        activos: 'Ácido hialurónico y B5',
-        precio: 45.00,
-        stock: 15
-    }
-];
+
 
 let productos = [];
 let generoActual = 'todos';
