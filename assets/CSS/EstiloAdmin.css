@@ -5,9 +5,17 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+
 body {
-    background-color: #f8fafc;
-    color: #334155;
+    /* Capa clara en ambos extremos para mantener la legibilidad sobre la foto */
+    background-image: linear-gradient(rgba(79, 79, 79, 0.9), rgba(0, 0, 0, 0.84)),
+        url('https://i.pinimg.com/originals/6b/76/41/6b7641f1afc484215a08d15418f56c63.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: var(--texto-principal);
+    min-height: 100vh;
 }
 
 /* --- Barra de Navegación --- */

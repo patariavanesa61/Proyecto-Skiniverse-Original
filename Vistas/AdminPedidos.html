@@ -69,6 +69,160 @@
             background-color: #48336d;
             color: white;
         }
+
+        /* Contenedor de la tabla */
+        .main-content .table-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 16px 24px;
+            box-shadow: 0 8px 24px rgba(20, 10, 40, 0.14);
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        .table-card .pedidos-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #261742;
+        }
+
+        .table-card .pedidos-table thead th {
+            font-size: 13px;
+            font-weight: 600;
+            color: #6d6282;
+            padding: 14px 12px;
+            border-bottom: 1.5px solid #eee9f7;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .table-card .pedidos-table tbody tr {
+            border-bottom: 1px solid #f3effa;
+            transition: background-color 0.15s ease;
+        }
+
+        .table-card .pedidos-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .table-card .pedidos-table tbody tr:hover {
+            background-color: #faf7ff;
+        }
+
+        .table-card .pedidos-table tbody td {
+            padding: 14px 12px;
+            font-size: 14px;
+            vertical-align: middle;
+            color: #241b35;
+            text-align: left;
+        }
+
+        .table-card .pedidos-table th.text-right,
+        .table-card .pedidos-table td.text-right {
+            text-align: right;
+        }
+
+        .table-card .pedidos-table th.text-center,
+        .table-card .pedidos-table td.text-center {
+            text-align: center;
+        }
+
+        .table-card .pedido-id {
+            font-weight: 700;
+            color: #48336d;
+        }
+
+        .table-card .fecha-col,
+        .table-card .total-col {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .table-card .total-col {
+            font-weight: 700;
+        }
+
+        /* Badges de estado */
+        .table-card .badge-estado,
+        .table-card .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .table-card .badge-pendiente,
+        .table-card .bg-warning {
+            background-color: #fff4e5;
+            color: #b25e09;
+        }
+
+        .table-card .badge-proceso,
+        .table-card .bg-primary {
+            background-color: #ede7ff;
+            color: #5b2fc9;
+        }
+
+        .table-card .badge-entregado,
+        .table-card .badge-completado,
+        .table-card .bg-success {
+            background-color: #e6f7ee;
+            color: #157347;
+        }
+
+        .table-card .badge-cancelado,
+        .table-card .bg-danger {
+            background-color: #fdecec;
+            color: #b42318;
+        }
+
+        /* Acciones: select + botón */
+        .table-card .acciones-cell {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .table-card .select-estado-pedido,
+        .table-card .form-select {
+            padding: 6px 10px;
+            border: 1px solid #d5c9ea;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #261742;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .table-card .select-estado-pedido:focus,
+        .table-card .form-select:focus {
+            outline: none;
+            border-color: #48336d;
+        }
+
+        .table-card .btn-ver-pedido,
+        .table-card .btn-ver-detalle {
+            padding: 6px 12px;
+            border: 1px solid #d5c9ea;
+            border-radius: 8px;
+            background-color: #f4effc;
+            color: #48336d;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .table-card .btn-ver-pedido:hover,
+        .table-card .btn-ver-detalle:hover {
+            background-color: #48336d;
+            border-color: #48336d;
+            color: #ffffff;
+        }
     </style>
 </head>
 
@@ -212,22 +366,21 @@
                 </svg>
             </button>
         </div>
+
         <!-- Tabla de pedidos -->
-        <div style="background: white; border-radius: 16px; overflow: hidden;">
-            <table id="tablaPedidos" style="width: 100%; border-collapse: collapse; text-align: left;">
+        <div class="table-card">
+            <table id="tablaPedidos" class="pedidos-table">
                 <thead>
-                    <tr style="background-color: #f8f7fc;">
-                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">N.° Pedido</th>
-                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Cliente</th>
-                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Fecha</th>
-                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Total</th>
-                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Estado</th>
-                        <th style="padding: 15px 20px; font-size: 13px; color: #555;">Acciones</th>
+                    <tr>
+                        <th>N.º Pedido</th>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="cuerpoTablaPedidos">
-
-
                     <tr>
                         <td colspan="6" style="padding: 20px; text-align: center; color: #777;">Cargando pedidos...</td>
                     </tr>

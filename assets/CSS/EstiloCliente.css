@@ -20,12 +20,17 @@
 }
 
 body {
-  background-color: var(--bg-page);
-  color: var(--text-main);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+    /* Capa blanca suave (0.75) para mantener la legibilidad sobre el fondo */
+    background-image: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)),
+        url('https://image.slidesdocs.com/responsive-images/background/captivating-visuals-of-cosmetic-peeling-gels-beauty-and-texture-on-a-powerpoint-background_29accb0761__960_540.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #2d3748;
+    min-height: 100vh;
 }
+
 
 /* ================= NAVBAR DE CLIENTE ================= */
 .navbar {

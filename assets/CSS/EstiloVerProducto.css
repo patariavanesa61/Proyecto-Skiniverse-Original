@@ -1,0 +1,312 @@
+/* ===== Variables: tema por defecto (hombre, azul marino) ===== */
+:root {
+    --primario: #24476e;
+    --primario-oscuro: #162d47;
+    --acento: #2b7a9b;
+    --suave: #e9f1f8;
+    --fondo: #f5f8fb;
+    --borde: #dbe4ee;
+    --texto: #1e293b;
+    --texto-2: #64748b;
+    --blanco: #ffffff;
+    --nav-fondo: linear-gradient(135deg, #162d47 0%, #24476e 100%);
+    --img-fondo: linear-gradient(135deg, #e6f0fa 0%, #dff3f7 100%);
+    --sombra: 0 12px 32px rgba(22, 45, 71, 0.12);
+}
+
+/* ===== Tema mujer (morado) ===== */
+body.tema-mujer {
+    --primario: #5b21b6;
+    --primario-oscuro: #3b0f7a;
+    --acento: #ec4899;
+    --suave: #f3e8ff;
+    --fondo: #faf8ff;
+    --borde: #e9e4f5;
+    --texto: #1e1b4b;
+    --texto-2: #5b587a;
+    --nav-fondo: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%);
+    --img-fondo: linear-gradient(135deg, #f3e8ff 0%, #fce7f3 100%);
+    --sombra: 0 12px 32px rgba(91, 33, 182, 0.14);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    min-height: 100vh;
+}
+
+/* ===== Barra superior ===== */
+.navbar-detalle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 6%;
+    background: var(--nav-fondo);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.logo a {
+    text-decoration: none;
+    color: var(--blanco);
+    font-size: 1.4rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-acciones {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-link {
+    text-decoration: none;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--blanco);
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 8px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nav-link:hover {
+    background: var(--blanco);
+    color: var(--primario);
+    border-color: var(--blanco);
+}
+
+/* ===== Contenedor y tarjeta ===== */
+.contenedor-detalle {
+    width: min(1000px, 92%);
+    margin: 40px auto 60px;
+}
+
+.detail-card {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 26px;
+    box-shadow: var(--sombra);
+    padding: 36px;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.detail-img-container {
+    background: var(--img-fondo);
+    border-radius: 20px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 340px;
+}
+
+.detail-img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 14px;
+    display: block;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.12));
+}
+
+/* ===== Información ===== */
+.detail-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.category-tag {
+    background: var(--suave);
+    color: var(--primario);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.detail-info h2 {
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--texto);
+    margin-bottom: 14px;
+}
+
+.product-price {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--primario);
+    margin: 0 0 12px;
+}
+
+.stock-badge {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+}
+
+.stock-ok {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.stock-poco {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.stock-agotado {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.detail-info p {
+    font-size: 1rem;
+    color: var(--texto-2);
+    line-height: 1.55;
+    margin-bottom: 10px;
+}
+
+.detail-info p strong {
+    color: var(--texto);
+}
+
+/* ===== Botones ===== */
+.detail-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.btn-principal {
+    background: var(--primario);
+    color: var(--blanco);
+    border: none;
+    padding: 13px 26px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-principal:hover {
+    background: var(--primario-oscuro);
+}
+
+.btn-principal:active {
+    transform: scale(0.98);
+}
+
+.btn-principal:disabled {
+    background: #cbd5e1;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.btn-fav {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    font-size: 1.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-fav:hover {
+    transform: scale(1.08);
+    background: var(--suave);
+}
+
+.btn-volver {
+    background: var(--blanco);
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    padding: 12px 22px;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background-color 0.2s ease;
+}
+
+.btn-volver:hover {
+    background: var(--suave);
+}
+
+/* ===== Producto no encontrado ===== */
+.detail-vacio {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.detail-vacio h2 {
+    color: #ef4444;
+    margin-bottom: 14px;
+}
+
+.detail-vacio p {
+    color: var(--texto-2);
+    margin-bottom: 22px;
+}
+
+/* ===== Responsivo ===== */
+@media (max-width: 720px) {
+    .navbar-detalle {
+        padding: 14px 4%;
+    }
+
+    .detail-card {
+        grid-template-columns: 1fr;
+        padding: 22px;
+        gap: 24px;
+    }
+
+    .detail-img-container {
+        min-height: 260px;
+    }
+
+    .detail-info h2 {
+        font-size: 1.6rem;
+    }
+
+    .product-price {
+        font-size: 2rem;
+    }
+}
