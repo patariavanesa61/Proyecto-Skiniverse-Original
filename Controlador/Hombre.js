@@ -1,4 +1,5 @@
 const STORAGE_KEY_HOMBRE = 'skiniverse_productos';
+const CLAVE_FAVORITOS_COMPARTIDA = 'skn_favs';
 
 const IMAGEN_RESPALDO_HOMBRE =
     "data:image/svg+xml;utf8," +
@@ -16,6 +17,30 @@ document.addEventListener('DOMContentLoaded', () => {
     actualizarContadores();
 });
 
+function obtenerFavoritosIds() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(CLAVE_FAVORITOS_COMPARTIDA) || '[]');
+        if (!Array.isArray(raw)) return [];
+        return [...new Set(
+            raw
+                .map(item => (typeof item === 'object' && item !== null ? Number(item.id) : Number(item)))
+                .filter(id => !Number.isNaN(id) && id > 0)
+        )];
+    } catch {
+        return [];
+    }
+}
+
+function guardarFavoritosIds(ids) {
+    const limpios = [...new Set(
+        ids
+            .map(id => Number(id))
+            .filter(id => !Number.isNaN(id) && id > 0)
+    )];
+    localStorage.setItem(CLAVE_FAVORITOS_COMPARTIDA, JSON.stringify(limpios));
+    return limpios;
+}
+
 function sincronizarProductosHombre() {
     let productos = [];
     try {
@@ -24,22 +49,29 @@ function sincronizarProductosHombre() {
         productos = [];
     }
 
+    const baseHombre =
+        typeof catalogoHombreDatos !== 'undefined' && Array.isArray(catalogoHombreDatos)
+            ? catalogoHombreDatos
+            : [];
+
     if (!Array.isArray(productos) || productos.length === 0) {
-        productos = [...catalogoHombreDatos];
+        productos = [...baseHombre];
         localStorage.setItem(STORAGE_KEY_HOMBRE, JSON.stringify(productos));
         return;
     }
 
-    const mapa = new Map(productos.map(p => [Number(p.id), p]));
-    catalogoHombreDatos.forEach(item => {
-        if (!mapa.has(Number(item.id))) {
-            mapa.set(Number(item.id), item);
-        }
-    });
-
-    localStorage.setItem(STORAGE_KEY_HOMBRE, JSON.stringify(Array.from(mapa.values())));
+    if (baseHombre.length > 0) {
+        const mapa = new Map(productos.map(p => [Number(p.id), p]));
+        baseHombre.forEach(item => {
+            if (!mapa.has(Number(item.id))) {
+                mapa.set(Number(item.id), item);
+            }
+        });
+        localStorage.setItem(STORAGE_KEY_HOMBRE, JSON.stringify(Array.from(mapa.values())));
+    } else {
+        localStorage.setItem(STORAGE_KEY_HOMBRE, JSON.stringify(productos));
+    }
 }
-
 function obtenerProductosHombre() {
     let productos = [];
     try {
@@ -87,7 +119,6 @@ function renderizarCatalogoHombre() {
     if (!grid) return;
 
     const productosHombre = obtenerProductosHombre();
-    const favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
 
     const visibles = productosHombre.filter(p => {
         if (filtroHombreActual === 'todos') return true;
@@ -103,15 +134,12 @@ function renderizarCatalogoHombre() {
     }
 
     grid.innerHTML = visibles.map(prod => {
-        const esFavorito = favoritos.some(fav => Number(fav.id) === Number(prod.id));
+        const idNum = Number(prod.id);
         const imgSrc = prod.imagen && prod.imagen.trim() !== '' ? prod.imagen : IMAGEN_RESPALDO_HOMBRE;
 
         return `
-            <article class="product-card" data-id="${prod.id}" data-categoria="${prod.categoria}">
+            <article class="product-card" data-id="${idNum}" data-categoria="${prod.categoria}">
                 <div class="product-img-box">
-                    <button type="button" class="fav-btn" onclick="toggleFavorito(${prod.id})">
-                        ${esFavorito ? '❤️' : '🤍'}
-                    </button>
                     <img src="${imgSrc}" alt="${prod.nombre}"
                          onerror="this.onerror=null; this.src='${IMAGEN_RESPALDO_HOMBRE}';">
                 </div>
@@ -123,8 +151,8 @@ function renderizarCatalogoHombre() {
                 <div class="product-footer">
                     <span class="product-price">$${Number(prod.precio).toFixed(2)}</span>
                     <div>
-                        <a href="DetalleProducto.html?id=${prod.id}" class="btn-detail">Ver</a>
-                        <button type="button" class="btn-cart" onclick="agregarCarrito(${prod.id})">🛒 Añadir</button>
+                        <a href="DetalleProducto.html?id=${idNum}" class="btn-detail">Ver</a>
+                        <button type="button" class="btn-cart" onclick="agregarCarrito(${idNum})">🛒 Añadir</button>
                     </div>
                 </div>
             </article>
@@ -133,18 +161,17 @@ function renderizarCatalogoHombre() {
 }
 
 function toggleFavorito(id) {
-    const productosHombre = obtenerProductosHombre();
-    const producto = productosHombre.find(p => Number(p.id) === Number(id));
-    const favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
+    const idNum = Number(id);
+    if (Number.isNaN(idNum)) return;
 
-    const index = favoritos.findIndex(fav => Number(fav.id) === Number(id));
-    if (index !== -1) {
-        favoritos.splice(index, 1);
-    } else if (producto) {
-        favoritos.push(producto);
+    let favoritosIds = obtenerFavoritosIds();
+    if (favoritosIds.includes(idNum)) {
+        favoritosIds = favoritosIds.filter(favId => favId !== idNum);
+    } else {
+        favoritosIds.push(idNum);
     }
 
-    localStorage.setItem('skiniverse_favoritos', JSON.stringify(favoritos));
+    guardarFavoritosIds(favoritosIds);
     actualizarContadores();
     renderizarCatalogoHombre();
 }
@@ -163,46 +190,16 @@ function agregarCarrito(id) {
 
 function actualizarContadores() {
     const carrito = JSON.parse(localStorage.getItem('skiniverse_carrito')) || [];
-    const favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
+    const favoritosIds = obtenerFavoritosIds();
     const cartCount = document.getElementById('cartCount');
     const favCount = document.getElementById('favCount');
 
     if (cartCount) cartCount.innerText = carrito.length;
-    if (favCount) favCount.innerText = favoritos.length;
+    if (favCount) favCount.innerText = favoritosIds.length;
 }
 
 function abrirFavoritos() {
-    const lista = document.getElementById('listaFavoritos');
-    lista.innerHTML = '';
-    const favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
-
-    if (favoritos.length === 0) {
-        lista.innerHTML = `<p style="text-align: center; color: var(--texto-secundario); padding: 15px;">No tienes productos en favoritos.</p>`;
-    } else {
-        favoritos.forEach((item, index) => {
-            lista.innerHTML += `
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde-suave);">
-                    <div>
-                        <strong style="display: block; font-size: 0.95rem;">${item.nombre}</strong>
-                        <span style="color: var(--texto-secundario); font-size: 0.85rem;">$${Number(item.precio).toFixed(2)}</span>
-                    </div>
-                    <button type="button" onclick="eliminarDeFavoritos(${index})" style="background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
-                        🗑️ Quitar
-                    </button>
-                </div>
-            `;
-        });
-    }
-    document.getElementById('modalFavoritos').style.display = 'flex';
-}
-
-function eliminarDeFavoritos(index) {
-    const favoritos = JSON.parse(localStorage.getItem('skiniverse_favoritos')) || [];
-    favoritos.splice(index, 1);
-    localStorage.setItem('skiniverse_favoritos', JSON.stringify(favoritos));
-    actualizarContadores();
-    renderizarCatalogoHombre();
-    abrirFavoritos();
+    window.location.href = 'Cliente.html#favoritos';
 }
 
 function abrirCarrito() {

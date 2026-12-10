@@ -17,9 +17,9 @@
 
         <nav class="nav-acciones">
             <a href="Cliente.html" class="nav-link">Inicio</a>
-            <button type="button" class="btn-icono" onclick="controladorMujer.abrirFavoritos()">
+            <a href="Cliente.html#favoritos" class="btn-icono" id="btnIrFavoritosGeneral">
                 ❤️ Favoritos (<span id="favCount">0</span>)
-            </button>
+            </a>
             <button type="button" class="btn-icono btn-carrito" onclick="controladorMujer.abrirCarrito()">
                 🛒 Carrito (<span id="cartCount">0</span>)
             </button>
@@ -49,17 +49,6 @@
         <!-- Cuadrícula de Productos (renderizada dinámicamente con POO) -->
         <section id="gridMujer" class="grid-productos-mujer"></section>
     </main>
-
-    <!-- Modal Favoritos -->
-    <div id="modalFavoritos" class="modal-overlay" style="display: none;">
-        <div class="modal-caja">
-            <div class="modal-header">
-                <h3>Mis Favoritos</h3>
-                <button type="button" class="btn-cerrar" onclick="controladorMujer.cerrarModal('modalFavoritos')">✕</button>
-            </div>
-            <div id="listaFavoritos" class="modal-cuerpo"></div>
-        </div>
-    </div>
 
     <!-- Modal Carrito -->
     <div id="modalCarrito" class="modal-overlay" style="display: none;">

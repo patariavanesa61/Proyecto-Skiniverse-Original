@@ -500,7 +500,9 @@
         let currentUser = {};
         let orders = [];
         let cart = JSON.parse(localStorage.getItem("skn_cart")) || [];
-        let favorites = JSON.parse(localStorage.getItem("skn_favs")) || [];
+        let favorites = (JSON.parse(localStorage.getItem("skn_favs")) || [])
+            .map(id => Number(id))
+            .filter(id => !Number.isNaN(id) && id > 0);
         let selectedCategory = "Todos";
         let selectedAudience = "Elige una opción";
         let scanRecommendedSkin = null;
@@ -508,23 +510,37 @@
         const formatCOP = (value) => "$" + Number(value).toLocaleString("es-CO");
 
         async function initApp() {
-            products = await dbService.getProducts();
-            currentUser = await dbService.getUser();
-            orders = await dbService.getOrders();
+    products = await dbService.getProducts();
+    currentUser = await dbService.getUser();
+    orders = await dbService.getOrders();
 
-            syncProfileUI();
-            renderProducts();
-            renderOrders();
-            updateCartUI();
-            if (window.lucide) lucide.createIcons();
-        }
+    syncProfileUI();
+    renderProducts();
+    renderFavorites();
+    renderOrders();
+    updateCartUI();
+    if (window.lucide) lucide.createIcons();
+
+    if (window.location.hash === "#favoritos") {
+        switchTab("favoritos");
+    }
+}
 
         function switchTab(tabName) {
             document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
             document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.remove("active"));
 
-            document.getElementById(`view-${tabName}`).classList.add("active");
-            document.getElementById(`tab-${tabName}`).classList.add("active");
+            const viewEl = document.getElementById(`view-${tabName}`);
+            if (viewEl) viewEl.classList.add("active");
+
+            const tabId = tabName === "favoritos" ? "tab-favs" : `tab-${tabName}`;
+            const tabEl = document.getElementById(tabId);
+            if (tabEl) tabEl.classList.add("active");
+
+            if (tabName === "favoritos" && typeof renderFavorites === "function") {
+                renderFavorites();
+            }
+
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
@@ -608,59 +624,22 @@
             renderFavorites();
         }
 
-        function renderFavorites() {
-            const grid = document.getElementById("favorites-grid");
-            if (!grid) return;
-
-            const favProducts = products.filter(p => favorites.includes(p.id));
-
-            if (favProducts.length === 0) {
-                grid.innerHTML = `
-                    <div style="grid-column:1/-1; text-align:center; padding:48px 20px; background:#fff; border-radius:20px;">
-                        <p style="font-size:16px; font-weight:700; color:var(--primary-dark);">Aún no tienes productos en favoritos</p>
-                        <p style="font-size:13.5px; color:var(--text-muted); margin:6px 0 16px;">Toca el corazón en cualquier producto de la tienda para guardarlo aquí.</p>
-                        <button class="btn-primary-dark" onclick="switchTab('tienda')">Ir a la tienda</button>
-                    </div>`;
-                if (window.lucide) lucide.createIcons();
-                return;
-            }
-
-            grid.innerHTML = favProducts.map(p => `
-                <article class="product-card">
-                    <div>
-                        <div class="product-img-wrap" onclick="openProductDetail(${p.id})">
-                            <img src="${p.img}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'">
-                            <span class="product-tag">${p.tag}</span>
-                            <button class="fav-btn liked" onclick="event.stopPropagation(); toggleFavorite(${p.id})" title="Quitar de favoritos">
-                                <i data-lucide="heart" width="16"></i>
-                            </button>
-                        </div>
-                        <div class="product-cat">${p.category} • ${p.audience.join(" / ")}</div>
-                        <h3 class="product-title" onclick="openProductDetail(${p.id})">${p.name}</h3>
-                        <p class="product-desc">${p.desc}</p>
-                    </div>
-                    <div class="product-footer">
-                        <span class="product-price">${formatCOP(p.price)}</span>
-                        <button class="btn-add-cart" onclick="addToCart(${p.id})">
-                            <i data-lucide="plus" width="15"></i> Agregar
-                        </button>
-                    </div>
-                </article>
-            `).join("");
-
-            if (window.lucide) lucide.createIcons();
-        }
-
+        
         function renderProducts() {
             const grid = document.getElementById("products-grid");
             if (!grid) return;
-            const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
 
-            const filtered = products.filter(p => {
+            const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
+            const favIds = (Array.isArray(favorites) ? favorites : []).map(id => Number(id));
+
+            const filtered = (Array.isArray(products) ? products : []).filter(p => {
                 const matchCat = selectedCategory === "Todos" || p.category === selectedCategory;
-                const matchAudience = selectedAudience === "Elige una opción" || p.audience.includes(selectedAudience);
-                const matchScan = !scanRecommendedSkin || (p.skinTypes && p.skinTypes.includes(scanRecommendedSkin));
-                const matchSearch = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+                const audienceList = Array.isArray(p.audience) ? p.audience : [];
+                const matchAudience = selectedAudience === "Elige una opción" || audienceList.includes(selectedAudience);
+                const matchScan = !scanRecommendedSkin || (Array.isArray(p.skinTypes) && p.skinTypes.includes(scanRecommendedSkin));
+                const matchSearch =
+                    (p.name || "").toLowerCase().includes(query) ||
+                    (p.desc || "").toLowerCase().includes(query);
                 return matchCat && matchAudience && matchScan && matchSearch;
             });
 
@@ -668,31 +647,37 @@
                 grid.innerHTML = `
                     <div style="grid-column:1/-1; text-align:center; padding:48px 20px; background:#fff; border-radius:20px;">
                         <p style="font-size:16px; font-weight:700; color:var(--primary-dark);">No encontramos productos con esos filtros</p>
-                        <p style="font-size:13.5px; color:var(--text-muted); margin:6px 0 16px;">Prueba limpiando la búsqueda o seleccionando "Todos".</p>
+                        <p style="font-size:13.5px; color:var(--text-muted); margin:6px 0 16px;">Prueba limpiando la búsqueda o restableciendo los filtros.</p>
                         <button class="btn-primary-dark" onclick="resetFilters()">Restablecer filtros</button>
                     </div>`;
+                if (window.lucide) lucide.createIcons();
                 return;
             }
 
             grid.innerHTML = filtered.map(p => {
-                const isLiked = favorites.includes(p.id);
+                const idNum = Number(p.id);
+                const isLiked = favIds.includes(idNum);
+                const audienceLabel = Array.isArray(p.audience) && p.audience.length > 0
+                    ? p.audience.join(" / ")
+                    : "General";
+
                 return `
                     <article class="product-card">
                         <div>
-                            <div class="product-img-wrap" onclick="openProductDetail(${p.id})">
+                            <div class="product-img-wrap" onclick="openProductDetail(${idNum})">
                                 <img src="${p.img}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'">
-                                <span class="product-tag">${p.tag}</span>
-                                <button class="fav-btn ${isLiked ? "liked" : ""}" onclick="event.stopPropagation(); toggleFavorite(${p.id})" title="Favorito">
+                                <span class="product-tag">${p.tag || p.category || "Skiniverse"}</span>
+                                <button class="fav-btn ${isLiked ? "liked" : ""}" onclick="event.stopPropagation(); toggleFavorite(${idNum})" title="Favorito">
                                     <i data-lucide="heart" width="16"></i>
                                 </button>
                             </div>
-                            <div class="product-cat">${p.category} • ${p.audience.join(" / ")}</div>
-                            <h3 class="product-title" onclick="openProductDetail(${p.id})">${p.name}</h3>
-                            <p class="product-desc">${p.desc}</p>
+                            <div class="product-cat">${p.category} • ${audienceLabel}</div>
+                            <h3 class="product-title" onclick="openProductDetail(${idNum})">${p.name}</h3>
+                            <p class="product-desc">${p.desc || ""}</p>
                         </div>
                         <div class="product-footer">
                             <span class="product-price">${formatCOP(p.price)}</span>
-                            <button class="btn-add-cart" onclick="addToCart(${p.id})">
+                            <button class="btn-add-cart" onclick="addToCart(${idNum})">
                                 <i data-lucide="plus" width="15"></i> Agregar
                             </button>
                         </div>
@@ -702,7 +687,6 @@
 
             if (window.lucide) lucide.createIcons();
         }
-
         function resetFilters() {
             selectedCategory = "Todos";
             selectedAudience = "Elige una opción";
@@ -820,7 +804,81 @@
         function closeCheckoutModal() {
             document.getElementById("checkout-modal").classList.remove("open");
         }
+function renderFavorites() {
+            const grid = document.getElementById("favorites-grid");
+            if (!grid) return;
 
+            const idsFav = (Array.isArray(favorites) ? favorites : [])
+                .map(id => Number(id))
+                .filter(id => !Number.isNaN(id) && id > 0);
+
+            let respaldoLocal = [];
+            try {
+                const p1 = JSON.parse(localStorage.getItem("skn_products") || "[]");
+                const p2 = JSON.parse(localStorage.getItem("skiniverse_productos") || "[]");
+                const combinados = [...(Array.isArray(p1) ? p1 : []), ...(Array.isArray(p2) ? p2 : [])];
+
+                respaldoLocal = combinados.map(item => ({
+                    id: Number(item.id),
+                    name: item.name || item.nombre || "Producto",
+                    category: item.category || item.categoria || "General",
+                    audience: Array.isArray(item.audience)
+                        ? item.audience
+                        : [item.genero ? String(item.genero).toUpperCase() : "GENERAL"],
+                    desc: item.desc || item.activos || item.tipoPiel || "",
+                    price: Number(item.price ?? item.precio ?? 0),
+                    img: item.img || item.imagen || "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80",
+                    tag: item.tag || item.categoria || "Skiniverse"
+                }));
+            } catch (_) {
+                respaldoLocal = [];
+            }
+
+            const catalogoCompleto = [...(Array.isArray(products) ? products : [])];
+            respaldoLocal.forEach(item => {
+                if (!catalogoCompleto.some(prod => Number(prod.id) === Number(item.id))) {
+                    catalogoCompleto.push(item);
+                }
+            });
+
+            const favProducts = catalogoCompleto.filter(p => idsFav.includes(Number(p.id)));
+
+            if (favProducts.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:48px 20px; background:#fff; border-radius:20px;">
+                        <p style="font-size:16px; font-weight:700; color:var(--primary-dark);">Aún no tienes productos en favoritos</p>
+                        <p style="font-size:13.5px; color:var(--text-muted); margin:6px 0 16px;">Toca el corazón en cualquier producto de la tienda para guardarlo aquí.</p>
+                        <button class="btn-primary-dark" onclick="switchTab('tienda')">Ir a la tienda</button>
+                    </div>`;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = favProducts.map(p => `
+                <article class="product-card">
+                    <div>
+                        <div class="product-img-wrap" onclick="openProductDetail(${p.id})">
+                            <img src="${p.img}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'">
+                            <span class="product-tag">${p.tag}</span>
+                            <button class="fav-btn liked" onclick="event.stopPropagation(); toggleFavorite(${p.id})" title="Quitar de favoritos">
+                                <i data-lucide="heart" width="16"></i>
+                            </button>
+                        </div>
+                        <div class="product-cat">${p.category} • ${(p.audience || ["General"]).join(" / ")}</div>
+                        <h3 class="product-title" onclick="openProductDetail(${p.id})">${p.name}</h3>
+                        <p class="product-desc">${p.desc}</p>
+                    </div>
+                    <div class="product-footer">
+                        <span class="product-price">${formatCOP(p.price)}</span>
+                        <button class="btn-add-cart" onclick="addToCart(${p.id})">
+                            <i data-lucide="plus" width="15"></i> Agregar
+                        </button>
+                    </div>
+                </article>
+            `).join("");
+
+            if (window.lucide) lucide.createIcons();
+        }
         async function confirmOrder() {
             let total = 0;
             const itemDescriptions = cart.map(item => {
