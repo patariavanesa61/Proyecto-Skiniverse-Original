@@ -35,9 +35,14 @@ class ProductoSkiniverse {
 class AlmacenamientoSkiniverse {
     static CLAVES = {
         PRODUCTOS: 'skiniverse_productos',
+<<<<<<< HEAD
         PRODUCTOS_ALT: 'skn_products',
         FAVORITOS: 'skn_favs',
         CARRITO: 'skn_cart'
+=======
+        FAVORITOS: 'skn_favs',
+        CARRITO: 'skiniverse_carrito'
+>>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
     };
 
     static obtenerLista(clave) {
@@ -52,13 +57,38 @@ class AlmacenamientoSkiniverse {
     static guardarLista(clave, lista) {
         localStorage.setItem(clave, JSON.stringify(lista));
     }
+
+    static obtenerFavoritosIds() {
+        const raw = this.obtenerLista(this.CLAVES.FAVORITOS);
+        return [...new Set(
+            raw
+                .map(item => (typeof item === 'object' && item !== null ? Number(item.id) : Number(item)))
+                .filter(id => !Number.isNaN(id) && id > 0)
+        )];
+    }
+
+    static guardarFavoritosIds(ids) {
+        const limpios = [...new Set(
+            ids
+                .map(id => Number(id))
+                .filter(id => !Number.isNaN(id) && id > 0)
+        )];
+        this.guardarLista(this.CLAVES.FAVORITOS, limpios);
+        return limpios;
+    }
 }
 
 class CatalogoMujerController {
+<<<<<<< HEAD
     constructor(productosIniciales = []) {
         this.productosIniciales = Array.isArray(productosIniciales)
             ? productosIniciales.map(item => new ProductoSkiniverse(item))
             : [];
+=======
+    constructor(productosIniciales) {
+        this.productosIniciales = (Array.isArray(productosIniciales) ? productosIniciales : [])
+            .map(item => new ProductoSkiniverse(item));
+>>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
         this.filtroActual = 'todos';
         this.rutaModelo = '../Modelo/ProductoModelo.php';
         this.imagenRespaldo =
@@ -75,6 +105,7 @@ class CatalogoMujerController {
         this.renderizarCatalogo();
     }
 
+<<<<<<< HEAD
     async sincronizarProductos() {
         let almacenados = [];
         try {
@@ -103,6 +134,44 @@ class CatalogoMujerController {
                 const norm = new ProductoSkiniverse(p).toJSON();
                 return [Number(norm.id), norm];
             })
+=======
+    mostrarAviso(mensaje) {
+        let toast = document.getElementById('skiniverseToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'skiniverseToast';
+            toast.style.cssText = [
+                'position:fixed',
+                'bottom:22px',
+                'right:22px',
+                'background:#1e1b4b',
+                'color:#ffffff',
+                'padding:12px 18px',
+                'border-radius:12px',
+                'font-size:0.9rem',
+                'box-shadow:0 10px 25px rgba(0,0,0,0.2)',
+                'z-index:9999',
+                'opacity:0',
+                'transition:opacity 0.25s ease',
+                'pointer-events:none'
+            ].join(';');
+            document.body.appendChild(toast);
+        }
+        toast.textContent = mensaje;
+        toast.style.opacity = '1';
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+            toast.style.opacity = '0';
+        }, 2600);
+    }
+
+    sincronizarProductos() {
+        const almacenados = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.PRODUCTOS);
+        const mapaPorId = new Map(
+            almacenados
+                .filter(p => p && !Number.isNaN(Number(p.id)))
+                .map(p => [Number(p.id), { ...p, id: Number(p.id) }])
+>>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
         );
 
         this.productosIniciales.forEach(prodInicial => {
@@ -160,12 +229,15 @@ class CatalogoMujerController {
         this.renderizarCatalogo();
     }
 
-    renderizarCatalogo() {
+  renderizarCatalogo() {
         const grid = document.getElementById('gridMujer');
         if (!grid) return;
 
         const productos = this.obtenerProductosMujer();
+<<<<<<< HEAD
         const favoritosIds = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS).map(Number);
+=======
+>>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
 
         const visibles = productos.filter(prod => {
             if (this.filtroActual === 'todos') return true;
@@ -182,17 +254,15 @@ class CatalogoMujerController {
         }
 
         grid.innerHTML = visibles.map(prod => {
+<<<<<<< HEAD
             const esFavorito = favoritosIds.includes(prod.id);
+=======
+>>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
             const srcImagen = prod.imagen && prod.imagen.trim() !== '' ? prod.imagen : this.imagenRespaldo;
 
             return `
                 <article class="product-card" data-id="${prod.id}" data-categoria="${prod.categoria}">
                     <div class="product-img-box">
-                        <button type="button" class="fav-btn ${esFavorito ? 'is-fav' : ''}"
-                                onclick="controladorMujer.toggleFavorito(${prod.id})"
-                                title="Guardar en favoritos">
-                            ${esFavorito ? '❤️' : '🤍'}
-                        </button>
                         <img src="${srcImagen}" alt="${prod.nombre}" loading="lazy"
                              onerror="this.onerror=null; this.src='${this.imagenRespaldo}';">
                     </div>
@@ -217,17 +287,33 @@ class CatalogoMujerController {
     }
 
     toggleFavorito(id) {
+<<<<<<< HEAD
         const prodId = Number(id);
         const favoritos = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS).map(Number);
         const indice = favoritos.indexOf(prodId);
+=======
+        const idNum = Number(id);
+        if (Number.isNaN(idNum) || idNum <= 0) return;
 
-        if (indice !== -1) {
-            favoritos.splice(indice, 1);
+        let favoritosIds = AlmacenamientoSkiniverse.obtenerFavoritosIds();
+        const existe = favoritosIds.includes(idNum);
+>>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
+
+        if (existe) {
+            favoritosIds = favoritosIds.filter(favId => favId !== idNum);
         } else {
+<<<<<<< HEAD
             favoritos.push(prodId);
         }
 
         AlmacenamientoSkiniverse.guardarLista(AlmacenamientoSkiniverse.CLAVES.FAVORITOS, favoritos);
+=======
+            favoritosIds.push(idNum);
+        }
+
+        AlmacenamientoSkiniverse.guardarFavoritosIds(favoritosIds);
+        this.actualizarContadores();
+>>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
         this.renderizarCatalogo();
     }
 
@@ -239,6 +325,7 @@ class CatalogoMujerController {
         const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
         const existente = carrito.find(item => Number(item.id) === prodId);
 
+<<<<<<< HEAD
         if (existente) {
             existente.qty = (Number(existente.qty) || 1) + 1;
         } else {
@@ -247,6 +334,101 @@ class CatalogoMujerController {
 
         AlmacenamientoSkiniverse.guardarLista(AlmacenamientoSkiniverse.CLAVES.CARRITO, carrito);
         alert(`¡"${producto.nombre}" fue añadido al carrito! Podrás verlo y hacer tu pedido en Inicio.`);
+=======
+        this.actualizarContadores();
+        this.mostrarAviso(`"${producto.nombre}" añadido al carrito.`);
+    }
+
+    actualizarContadores() {
+        const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        const favoritosIds = AlmacenamientoSkiniverse.obtenerFavoritosIds();
+
+        const cartCount = document.getElementById('cartCount');
+        const favCount = document.getElementById('favCount');
+
+        if (cartCount) cartCount.innerText = carrito.length;
+        if (favCount) favCount.innerText = favoritosIds.length;
+    }
+
+    abrirFavoritos() {
+        window.location.href = 'Cliente.html#favoritos';
+    }
+
+    abrirCarrito() {
+        const lista = document.getElementById('listaCarrito');
+        const modal = document.getElementById('modalCarrito');
+        if (!lista || !modal) return;
+
+        lista.innerHTML = '';
+        const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        let total = 0;
+
+        if (carrito.length === 0) {
+            lista.innerHTML = `<p style="text-align: center; padding: 15px;">Tu carrito está vacío.</p>`;
+        } else {
+            carrito.forEach((item, index) => {
+                total += Number(item.precio) || 0;
+                lista.innerHTML += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
+                        <div>
+                            <strong style="display: block; font-size: 0.95rem;">${item.nombre}</strong>
+                            <span style="font-size: 0.85rem;">$${(Number(item.precio) || 0).toFixed(2)}</span>
+                        </div>
+                        <button type="button" onclick="controladorMujer.eliminarDelCarrito(${index})"
+                                style="background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
+                            🗑️ Eliminar
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        const totalEl = document.getElementById('cartTotal');
+        if (totalEl) totalEl.innerText = total.toFixed(2);
+        modal.style.display = 'flex';
+    }
+
+    eliminarDelCarrito(index) {
+        const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        carrito.splice(index, 1);
+        AlmacenamientoSkiniverse.guardarLista(AlmacenamientoSkiniverse.CLAVES.CARRITO, carrito);
+        this.actualizarContadores();
+        this.abrirCarrito();
+    }
+
+    abrirCheckout() {
+        const carrito = AlmacenamientoSkiniverse.obtenerLista(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        if (carrito.length === 0) {
+            this.mostrarAviso('Tu carrito está vacío.');
+            return;
+        }
+        this.cerrarModal('modalCarrito');
+        const modalCheckout = document.getElementById('modalCheckout');
+        if (modalCheckout) modalCheckout.style.display = 'flex';
+    }
+
+    procesarPago(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        localStorage.removeItem(AlmacenamientoSkiniverse.CLAVES.CARRITO);
+        this.actualizarContadores();
+        this.cerrarModal('modalCheckout');
+        this.mostrarAviso('¡Pago procesado con éxito! Gracias por tu compra en Skiniverse.');
+    }
+
+    cerrarModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.style.display = 'none';
+    }
+
+    configurarCierreModalesExterno() {
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.style.display = 'none';
+                }
+            });
+        });
+>>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
     }
 }
 
