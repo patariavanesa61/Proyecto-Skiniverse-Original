@@ -17,15 +17,6 @@
 
         <nav class="nav-acciones">
             <a href="Cliente.html" class="nav-link">Inicio</a>
-<<<<<<< HEAD
-=======
-            <a href="Cliente.html#favoritos" class="btn-icono" id="btnIrFavoritosGeneral">
-                ❤️ Favoritos (<span id="favCount">0</span>)
-            </a>
-            <button type="button" class="btn-icono btn-carrito" onclick="controladorMujer.abrirCarrito()">
-                🛒 Carrito (<span id="cartCount">0</span>)
-            </button>
->>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
         </nav>
     </header>
 
@@ -53,45 +44,6 @@
         <section id="gridMujer" class="grid-productos-mujer"></section>
     </main>
 
-<<<<<<< HEAD
-=======
-    <!-- Modal Carrito -->
-    <div id="modalCarrito" class="modal-overlay" style="display: none;">
-        <div class="modal-caja">
-            <div class="modal-header">
-                <h3>Mi Carrito</h3>
-                <button type="button" class="btn-cerrar" onclick="controladorMujer.cerrarModal('modalCarrito')">✕</button>
-            </div>
-            <div id="listaCarrito" class="modal-cuerpo"></div>
-            <div class="modal-footer">
-                <strong>Total: $<span id="cartTotal">0.00</span></strong>
-                <button type="button" class="btn-checkout" onclick="controladorMujer.abrirCheckout()">Finalizar compra</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Checkout -->
-    <div id="modalCheckout" class="modal-overlay" style="display: none;">
-        <div class="modal-caja">
-            <div class="modal-header">
-                <h3>Finalizar Compra</h3>
-                <button type="button" class="btn-cerrar" onclick="controladorMujer.cerrarModal('modalCheckout')">✕</button>
-            </div>
-            <form onsubmit="controladorMujer.procesarPago(event)" class="form-checkout">
-                <label>
-                    Nombre completo
-                    <input type="text" required placeholder="Tu nombre completo">
-                </label>
-                <label>
-                    Dirección de envío
-                    <input type="text" required placeholder="Calle / Carrera y ciudad">
-                </label>
-                <button type="submit" class="btn-checkout">Confirmar pedido</button>
-            </form>
-        </div>
-    </div>
-
->>>>>>> 9271924bbc219be7eb549c1fcf970cbacc658a14
     <footer>
         <p>&copy; 2026 Skiniverse - Línea de Mujer.</p>
     </footer>
