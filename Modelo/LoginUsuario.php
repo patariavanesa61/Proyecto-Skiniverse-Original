@@ -27,9 +27,10 @@ if ($password === '') {
 try {
     $conexion = new Conexion();
     $pdo = $conexion->conectar();
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     $stmt = $pdo->prepare(
-        "SELECT idUsuario, Nombre, Correo, `Contraseña`, Rol
+        "SELECT idUsuario, Nombre, Correo, Telefono, TipoPiel, Direccion, `Contraseña`, Rol
          FROM usuarios
          WHERE Correo = ?
          LIMIT 1"
@@ -40,7 +41,7 @@ try {
     $hashGuardado = (string) ($usuario['Contraseña'] ?? '');
     $passwordValida = $usuario
         && $hashGuardado !== ''
-        && (password_verify($password, $hashGuardado) || hash_equals($hashGuardado, $password));
+        && password_verify($password, $hashGuardado);
 
     if (!$passwordValida) {
         echo json_encode([
@@ -55,12 +56,19 @@ try {
         $rolNormalizado = 'cliente';
     }
 
+    $telefono  = (string) ($usuario['Telefono'] ?? '');
+    $tipoPiel  = (string) ($usuario['TipoPiel'] ?? 'Mixta');
+    $direccion = (string) ($usuario['Direccion'] ?? '');
+
     session_regenerate_id(true);
     $_SESSION['usuario'] = [
-        'id'     => (int) $usuario['idUsuario'],
-        'nombre' => $usuario['Nombre'],
-        'correo' => $usuario['Correo'],
-        'rol'    => $rolNormalizado,
+        'id'        => (int) $usuario['idUsuario'],
+        'nombre'    => $usuario['Nombre'],
+        'correo'    => $usuario['Correo'],
+        'telefono'  => $telefono,
+        'tipoPiel'  => $tipoPiel,
+        'direccion' => $direccion,
+        'rol'       => $rolNormalizado,
     ];
 
     echo json_encode([
@@ -70,6 +78,9 @@ try {
             'id'        => (int) $usuario['idUsuario'],
             'nombre'    => $usuario['Nombre'],
             'email'     => $usuario['Correo'],
+            'telefono'  => $telefono,
+            'tipoPiel'  => $tipoPiel,
+            'direccion' => $direccion,
             'rol'       => $rolNormalizado,
             'proveedor' => 'credenciales',
         ],

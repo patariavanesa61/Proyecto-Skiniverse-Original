@@ -131,7 +131,8 @@
 
             <div class="orders-container" id="orders-list"></div>
         </section>
-<!-- Favoritos -->
+
+        <!-- Favoritos -->
         <section id="view-favoritos" class="view-section">
             <div class="category-banner">
                 <h2>Mis Favoritos</h2>
@@ -509,11 +510,54 @@
 
         const formatCOP = (value) => "$" + Number(value).toLocaleString("es-CO");
 
+        function obtenerFavoritosUnificados() {
+            let idsGuardados = [];
+            let objetosGuardados = [];
+
+            try {
+                const rawIds = JSON.parse(localStorage.getItem("skn_favs"));
+                if (Array.isArray(rawIds)) idsGuardados = rawIds;
+            } catch (_) { }
+
+            try {
+                const rawObjs = JSON.parse(localStorage.getItem("skiniverse_favoritos"));
+                if (Array.isArray(rawObjs)) objetosGuardados = rawObjs;
+            } catch (_) { }
+
+            const mapaProductos = new Map();
+
+            (products || []).forEach(p => {
+                if (p && Number(p.id)) {
+                    mapaProductos.set(Number(p.id), p);
+                }
+            });
+
+            objetosGuardados.forEach(item => {
+                const id = Number(item?.id ?? item?.IdProducto ?? 0);
+                if (!id) return;
+
+                const normalizado = mapearProductoCliente(item);
+                if (!mapaProductos.has(id)) {
+                    mapaProductos.set(id, normalizado);
+                }
+            });
+
+            const idsCombinados = new Set([
+                ...idsGuardados.map(Number).filter(Boolean),
+                ...objetosGuardados.map(o => Number(o?.id ?? o?.IdProducto ?? 0)).filter(Boolean)
+            ]);
+
+            return Array.from(idsCombinados)
+                .map(id => mapaProductos.get(id))
+                .filter(Boolean);
+        }
+
         async function initApp() {
     products = await dbService.getProducts();
     currentUser = await dbService.getUser();
     orders = await dbService.getOrders();
 
+HEAD
     syncProfileUI();
     renderProducts();
     renderFavorites();
@@ -526,23 +570,26 @@
     }
 }
 
-        function switchTab(tabName) {
-            document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
-            document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.remove("active"));
+      
 
-            const viewEl = document.getElementById(`view-${tabName}`);
-            if (viewEl) viewEl.classList.add("active");
+    function switchTab(tabName) {
+        document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+        document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.remove("active"));
 
-            const tabId = tabName === "favoritos" ? "tab-favs" : `tab-${tabName}`;
-            const tabEl = document.getElementById(tabId);
-            if (tabEl) tabEl.classList.add("active");
+        const viewEl = document.getElementById(`view-${tabName}`);
+        if (viewEl) viewEl.classList.add("active");
 
-            if (tabName === "favoritos" && typeof renderFavorites === "function") {
-                renderFavorites();
-            }
+        const tabId = tabName === "favoritos" ? "tab-favs" : `tab-${tabName}`;
+        const tabEl = document.getElementById(tabId);
+        if (tabEl) tabEl.classList.add("active");
 
-            window.scrollTo({ top: 0, behavior: "smooth" });
+        if (tabName === "favoritos" && typeof renderFavorites === "function") {
+            renderFavorites();
         }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+            
 
         function toggleOptionMenu(event) {
             event.stopPropagation();
@@ -612,19 +659,87 @@
         }
 
         function toggleFavorite(productId) {
-            if (favorites.includes(productId)) {
-                favorites = favorites.filter(id => id !== productId);
+            const idNum = Number(productId);
+            const listaActual = obtenerFavoritosUnificados();
+            const existe = listaActual.some(p => Number(p.id) === idNum);
+
+            let nuevosFavoritos;
+            if (existe) {
+                nuevosFavoritos = listaActual.filter(p => Number(p.id) !== idNum);
                 showToast("Eliminado de favoritos");
             } else {
-                favorites.push(productId);
+                const prod = listaActual.find(p => Number(p.id) === idNum)
+                    || (products || []).find(p => Number(p.id) === idNum);
+                nuevosFavoritos = prod ? [...listaActual, prod] : listaActual;
                 showToast("Guardado en tus favoritos ♥");
             }
+
+            favorites = nuevosFavoritos.map(p => Number(p.id));
             localStorage.setItem("skn_favs", JSON.stringify(favorites));
+
+            const formatoSkiniverse = nuevosFavoritos.map(p => ({
+                id: Number(p.id),
+                nombre: p.name,
+                categoria: p.category,
+                genero: Array.isArray(p.audience) && p.audience.length === 1 ? p.audience[0].toLowerCase() : "mujer",
+                tipoPiel: Array.isArray(p.skinTypes) ? p.skinTypes.join(", ") : "Mixta",
+                precio: Number(p.price) || 0,
+                imagen: p.img
+            }));
+            localStorage.setItem("skiniverse_favoritos", JSON.stringify(formatoSkiniverse));
+
             renderProducts();
             renderFavorites();
         }
 
+ HEAD
         
+
+        function renderFavorites() {
+            const grid = document.getElementById("favorites-grid");
+            if (!grid) return;
+
+            const favProducts = obtenerFavoritosUnificados();
+            favorites = favProducts.map(p => Number(p.id));
+
+            if (favProducts.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:48px 20px; background:#fff; border-radius:20px;">
+                        <p style="font-size:16px; font-weight:700; color:var(--primary-dark);">Aún no tienes productos en favoritos</p>
+                        <p style="font-size:13.5px; color:var(--text-muted); margin:6px 0 16px;">Toca el corazón en cualquier producto de la tienda para guardarlo aquí.</p>
+                        <button class="btn-primary-dark" onclick="switchTab('tienda')">Ir a la tienda</button>
+                    </div>`;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = favProducts.map(p => `
+                <article class="product-card">
+                    <div>
+                        <div class="product-img-wrap" onclick="openProductDetail(${p.id})">
+                            <img src="${p.img}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80'">
+                            <span class="product-tag">${p.tag}</span>
+                            <button class="fav-btn liked" onclick="event.stopPropagation(); toggleFavorite(${p.id})" title="Quitar de favoritos">
+                                <i data-lucide="heart" width="16"></i>
+                            </button>
+                        </div>
+                        <div class="product-cat">${p.category} • ${(p.audience || ["Mujer", "Hombre"]).join(" / ")}</div>
+                        <h3 class="product-title" onclick="openProductDetail(${p.id})">${p.name}</h3>
+                        <p class="product-desc">${p.desc}</p>
+                    </div>
+                    <div class="product-footer">
+                        <span class="product-price">${formatCOP(p.price)}</span>
+                        <button class="btn-add-cart" onclick="addToCart(${p.id})">
+                            <i data-lucide="plus" width="15"></i> Agregar
+                        </button>
+                    </div>
+                </article>
+            `).join("");
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+
         function renderProducts() {
             const grid = document.getElementById("products-grid");
             if (!grid) return;

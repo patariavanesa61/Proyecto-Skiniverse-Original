@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Registro | Skiniverse</title>
   <link rel="stylesheet" href="../assets/CSS/EstiloRegistro.css">
 </head>
+
 <body>
   <main class="registro">
     <section class="registro__lado">
@@ -18,31 +20,58 @@
       <h1>Crea tu cuenta</h1>
       <p class="sub">Únete a la comunidad de Skiniverse</p>
 
-      <form id="formRegistro">
+      <form id="formRegistro" novalidate>
         <div class="campo">
           <input type="text" name="nombre" id="nombre" placeholder=" " required>
           <label for="nombre">Nombre completo</label>
         </div>
+
         <div class="campo">
           <input type="email" name="correo" id="correo" placeholder=" " required>
           <label for="correo">Correo electrónico</label>
         </div>
+
         <div class="campo">
           <input type="password" name="password" id="password" placeholder=" " minlength="6" required>
           <label for="password">Contraseña (mín. 6)</label>
         </div>
+
         <div class="campo">
-          <input type="password" name="confirmar" id="confirmar" placeholder=" " required>
+          <input type="password" name="confirmar" id="confirmar" placeholder=" " minlength="6" required>
           <label for="confirmar">Confirmar contraseña</label>
         </div>
 
-        <p id="mensaje" class="mensaje"></p>
+        <div class="campo">
+          <input type="tel" name="telefono" id="telefono" placeholder=" " required>
+          <label for="telefono">Teléfono / WhatsApp</label>
+        </div>
+
+        <div class="campo">
+          <select name="tipoPiel" id="tipoPiel" required>
+            <option value="" disabled selected hidden></option>
+            <option value="Grasa">Grasa</option>
+            <option value="Seca">Seca</option>
+            <option value="Mixta">Mixta</option>
+            <option value="Normal">Normal</option>
+            <option value="No se">No se</option>
+          </select>
+          <label for="tipoPiel">Tipo de piel</label>
+        </div>
+
+        <div class="campo">
+          <input type="text" name="direccion" id="direccion" placeholder=" " required>
+          <label for="direccion">Dirección de entrega</label>
+        </div>
+
+        <p id="mensaje" class="mensaje" role="alert" aria-live="polite"></p>
         <button type="submit">Registrarme</button>
       </form>
 
       <p class="login">¿Ya tienes cuenta? <a href="Login.html">Inicia sesión</a></p>
     </section>
   </main>
-  <script src="../Controlador/Registro.js"> </script>
+
+  <script src="../Controlador/Registro.js"></script>
 </body>
+
 </html>

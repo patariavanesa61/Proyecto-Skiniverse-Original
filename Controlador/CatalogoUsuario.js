@@ -26,15 +26,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (_) {
         // Si no hay conexión, usa lo guardado en localStorage
     }
-
-    if (!localStorage.getItem('skiniverse_productos')) {
-        const productosIniciales = [
-            { id: 1, imagen: 'https://via.placeholder.com/200', nombre: 'Limpiadores de espuma', categoria: 'Limpiadores', tipoPiel: 'Todo tipo de piel', activos: 'Espuma Facial', precio: 37.00, stock: 51 },
-            { id: 2, imagen: 'https://via.placeholder.com/200', nombre: 'Sérum de Ácido Hialurónico', categoria: 'Tratamientos', tipoPiel: 'Seca / Mixta', activos: 'Ácido hialurónico', precio: 45.00, stock: 12 }
-        ];
-        localStorage.setItem('skiniverse_productos', JSON.stringify(productosIniciales));
-    }
-
     actualizarContadores();
     poblarSelectorCategorias();
     renderizarCatalogo();

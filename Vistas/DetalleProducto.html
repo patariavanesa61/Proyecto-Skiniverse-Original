@@ -85,23 +85,20 @@
         </ul>
     </header>
 
-    <main class="main-container">
+    <main>
         <div class="detail-card" id="cardDetalle">
             <div class="detail-img-container">
-                <img id="imgProducto" src="https://via.placeholder.com/250" alt="Imagen del producto" class="detail-img">
+                <img src="" alt="Imagen del producto" class="detail-img" id="imgProducto">
             </div>
             <div class="detail-info">
-                <span class="category-tag" id="lblCategoria">Limpiadores</span>
-                <h2 id="lblNombre">Nombre del producto</h2>
-                <p><strong>Para:</strong> <span id="lblTipoPiel">Todo tipo de piel</span></p>
-                <p><strong>Activos:</strong> <span id="lblActivos">Espuma Facial limpiadora Cosmenatural Unisex...</span></p>
-                <div class="product-price" id="lblPrecio">$37</div>
-                <div>
-                    <a href="AdminProductos.html" class="btn-volver">Volver</a>
-                </div>
+                <span class="category-tag" id="lblCategoria">Categoría</span>
+                <h2 id="lblNombre">Nombre del Producto</h2>
+                <p><strong>Tipo de piel:</strong> <span id="lblTipoPiel">Tipo de piel</span></p>
+                <p><strong>Activos:</strong> <span id="lblActivos">Descripción de los activos del producto.</span></p>
+                <p class="product-price" id="lblPrecio">$0.00</p>
+                <a href="AdminProductos.html" class="btn-volver">Volver al Panel</a>
             </div>
         </div>
-    </main>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {

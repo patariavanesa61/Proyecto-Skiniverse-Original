@@ -4,7 +4,7 @@
 session_start();
 
 $clientId = "954896025303-bj9atg3e6d5qrpjpe5ig702b9t2rou7m.apps.googleusercontent.com";
-$redirectUri = "http://localhost/Proyecto-Skiniverse-Original/Modelo/googleCallback.php";
+$redirectUri = "http://localhost/Skiniverse-Original/Proyecto-Skiniverse-Original/Modelo/googleCallback.php";
 
 $state = bin2hex(random_bytes(16));
 $_SESSION['oauth2_state'] = $state;
